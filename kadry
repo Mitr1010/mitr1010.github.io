@@ -1,0 +1,4519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Кадры Памяти — Семейная викторина</title>
+  <style>
+    :root {
+      --bg-a: #12101c;
+      --bg-b: #1d182d;
+      --surface: #221c35;
+      --surface-2: #2c2544;
+      --surface-hover: #362e52;
+      --border: rgba(255, 247, 237, 0.12);
+      --border-strong: rgba(245, 158, 11, 0.48);
+      --text: #fff7ed;
+      --text-soft: #e7d9cc;
+      --muted: #b8a9be;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --coral: #f43f5e;
+      --sky: #38bdf8;
+      --rose-bg: rgba(244, 63, 94, 0.16);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-a);
+      background-image: radial-gradient(circle at 18% 12%, #2c2142 0%, #1d182d 42%, #12101c 100%);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--amber-light);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== ВЕРХНЯЯ НАВИГАЦИЯ (ХОСТ) ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(18, 16, 28, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--amber-light), #d97706);
+      color: #12101c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--amber-light);
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-light);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 247, 237, 0.07);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--amber-light), #d97706);
+      color: #12101c;
+    }
+
+    /* ===== ПАНЕЛЬ МУЗЫКИ В ШАПКЕ ===== */
+    .music-wrap {
+      position: relative;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .music-pill.playing {
+      border-color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+    }
+
+    .music-toggle-btn, .music-cfg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .music-toggle-btn:hover, .music-cfg-btn:hover {
+      background: rgba(255, 247, 237, 0.08);
+    }
+
+    .music-cfg-btn {
+      border-left: 1px solid var(--border);
+      padding: 8px 10px;
+      color: var(--amber-light);
+    }
+
+    .music-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(310px, 90vw);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      z-index: 80;
+    }
+
+    /* ===== ОБЩИЕ КОНТЕЙНЕРЫ И КНОПКИ ===== */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: rgba(255, 247, 237, 0.25);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber-light), #d97706);
+      color: #12101c;
+      border: none;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald-light), #059669);
+      color: #062218;
+      border: none;
+    }
+
+    .btn-danger {
+      background: var(--rose-bg);
+      color: #fecdd3;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-lg {
+      padding: 13px 22px;
+      font-size: 16px;
+      border-radius: 14px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .input-ctrl, .select-ctrl {
+      background: #14111f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(255, 247, 237, 0.05);
+      color: var(--text-soft);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--amber-bg);
+      border-color: var(--amber-light);
+      color: var(--amber-light);
+    }
+
+    /* ===== 4 УНИКАЛЬНЫЕ УЗОРЧАТЫЕ РАМКИ ===== */
+    .frame-coral {
+      --fc: #f43f5e;
+      --fbg: rgba(244, 63, 94, 0.14);
+      border: 3px solid #f43f5e;
+      background-image: repeating-linear-gradient(45deg, #f43f5e 0px, #f43f5e 7px, #4c0519 7px, #4c0519 14px);
+    }
+
+    .frame-sky {
+      --fc: #38bdf8;
+      --fbg: rgba(56, 189, 248, 0.14);
+      border: 3px dashed #38bdf8;
+      background-image: radial-gradient(circle, #38bdf8 2.2px, #0c2640 2.6px);
+      background-size: 12px 12px;
+    }
+
+    .frame-emerald {
+      --fc: #10b981;
+      --fbg: rgba(16, 185, 129, 0.14);
+      border: 3px double #10b981;
+      background-image: repeating-linear-gradient(-45deg, #10b981 0px, #10b981 5px, #063529 5px, #063529 13px);
+    }
+
+    .frame-amber {
+      --fc: #f59e0b;
+      --fbg: rgba(245, 158, 11, 0.14);
+      border: 3px solid #f59e0b;
+      background-image: repeating-linear-gradient(0deg, #f59e0b 0px, #f59e0b 4px, #3b2304 4px, #3b2304 10px);
+    }
+
+    /* Рамка вокруг ФОТО на ТВ */
+    .tv-frame-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tv-frame-card.winner-glow {
+      box-shadow: 0 0 0 4px #fbbf24, 0 18px 42px rgba(245, 158, 11, 0.45);
+      transform: translateY(-4px);
+    }
+
+    .tv-frame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(18, 16, 28, 0.94);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .tv-frame-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tv-frame-shape {
+      font-size: 19px;
+      color: var(--fc);
+    }
+
+    .tv-frame-inner {
+      position: relative;
+      background: #0b0912;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tv-frame-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-orientation: from-image;
+      display: block;
+    }
+
+    .tv-frame-corner {
+      position: absolute;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--fc);
+      background: rgba(18, 16, 28, 0.9);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .corner-tl { top: 6px; left: 6px; }
+    .corner-tr { top: 6px; right: 6px; }
+    .corner-bl { bottom: 6px; left: 6px; }
+    .corner-br { bottom: 6px; right: 6px; }
+
+    /* Пустая узорчатая рамка-слот на ТЕЛЕФОНЕ (без фото!) */
+    .phone-frame-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 8px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .phone-frame-card.selected-swap {
+      box-shadow: 0 0 0 4px #ffffff, 0 10px 24px rgba(0, 0, 0, 0.5);
+      transform: scale(1.02);
+    }
+
+    .phone-frame-card.dragging {
+      cursor: grabbing;
+      z-index: 30;
+      transform: scale(1.04);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .phone-frame-hollow {
+      background: #14111f;
+      border-radius: 10px;
+      padding: 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 76px;
+      position: relative;
+    }
+
+    .phone-frame-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .phone-pos-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 247, 237, 0.12);
+      border: 1px solid rgba(255, 247, 237, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .phone-glyph {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--fbg);
+      border: 2px dashed var(--fc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--fc);
+      flex-shrink: 0;
+    }
+
+    .phone-label-wrap {
+      min-width: 0;
+    }
+
+    .phone-label-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .phone-label-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .phone-arrows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .arr-btn {
+      width: 32px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 247, 237, 0.2);
+      background: rgba(255, 247, 237, 0.08);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arr-btn:active {
+      background: var(--amber);
+      color: #12101c;
+    }
+
+    /* Кнопка выбора одной рамки (режим «Что было раньше?») */
+    .phone-pick-btn {
+      width: 100%;
+      border-radius: 18px;
+      padding: 8px;
+      cursor: pointer;
+      background: transparent;
+      text-align: left;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .phone-pick-btn:active {
+      transform: scale(0.98);
+    }
+
+    .phone-pick-btn.picked {
+      box-shadow: 0 0 0 4px #ffffff, 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ===== ХАБ (ГЛАВНАЯ) ===== */
+    .hub-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(244, 63, 94, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 20px;
+      padding: 20px 22px;
+    }
+
+    .hub-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(18, 16, 28, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .stat-pill strong {
+      color: var(--amber-light);
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-card:hover {
+      border-color: rgba(251, 191, 36, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .mode-card.active {
+      border-color: var(--amber-light);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), var(--surface));
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .mode-card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .setting-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== МОИ ФОТО И ДАТЫ ===== */
+    .dropzone {
+      border: 2px dashed rgba(251, 191, 36, 0.5);
+      border-radius: 20px;
+      padding: 24px 18px;
+      text-align: center;
+      background: rgba(34, 28, 53, 0.72);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--emerald-light);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-card.warn { border-color: rgba(245, 158, 11, 0.55); }
+    .photo-card.missing { border-color: rgba(244, 63, 94, 0.55); }
+    .photo-card.excluded { opacity: 0.55; }
+
+    .photo-thumb {
+      position: relative;
+      height: 170px;
+      background: #0d0a14;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-orientation: from-image;
+      display: block;
+    }
+
+    .photo-meta {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .p-badges {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      right: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-exif { background: rgba(6, 78, 59, 0.94); color: #6ee7b7; border: 1px solid #10b981; }
+    .badge-filename { background: rgba(12, 74, 110, 0.94); color: #7dd3fc; border: 1px solid #38bdf8; }
+    .badge-wa { background: rgba(120, 53, 15, 0.95); color: #fde68a; border: 1px solid #f59e0b; }
+    .badge-manual { background: rgba(76, 29, 149, 0.94); color: #ddd6fe; border: 1px solid #a78bfa; }
+    .badge-none { background: rgba(136, 19, 55, 0.94); color: #fecdd3; border: 1px solid #f43f5e; }
+    .badge-gps { background: rgba(113, 63, 18, 0.95); color: #fef08a; border: 1px solid #eab308; }
+
+    /* ===== ТЕЛЕФОНЫ И QR ===== */
+    .qr-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .qr-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .qr-card {
+      background: #fff7ed;
+      color: #12101c;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #qr-canvas {
+      border-radius: 10px;
+      background: #ffffff;
+      image-rendering: pixelated;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .room-code-big {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #d97706;
+      background: #fef3c7;
+      padding: 6px 18px;
+      border-radius: 14px;
+      border: 2px solid #f59e0b;
+    }
+
+    .qr-url-preview {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1d182d;
+      background: #fde68a;
+      padding: 5px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+      max-width: 100%;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #14111f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    /* ===== ИГРОВОЙ ЭКРАН + ВСТРОЕННЫЙ ЭМУЛЯТОР ТЕЛЕФОНА ===== */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .game-layout.with-sim {
+      grid-template-columns: 1fr 370px;
+    }
+
+    @media (max-width: 1060px) {
+      .game-layout.with-sim {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tv-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 20px 22px;
+      box-shadow: var(--shadow);
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tv-stage:fullscreen {
+      border-radius: 0;
+      border: none;
+      background: #12101c;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+
+    .tv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tv-title {
+      font-size: clamp(22px, 2.8vw, 34px);
+      font-weight: 900;
+      text-align: center;
+      margin: 4px 0;
+    }
+
+    .tv-sub {
+      font-size: clamp(14px, 1.4vw, 18px);
+      color: var(--text-soft);
+      text-align: center;
+      margin: 0 0 16px;
+    }
+
+    .four-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .four-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .four-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .four-grid .tv-frame-inner {
+      height: 230px;
+    }
+
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .pair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pair-grid .tv-frame-inner {
+      height: 330px;
+    }
+
+    .single-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .single-wrap .tv-frame-inner {
+      height: clamp(260px, 46vh, 460px);
+    }
+
+    .tea-img-box {
+      position: relative;
+      height: clamp(290px, 56vh, 560px);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0d0a14;
+      border: 2px solid var(--border);
+    }
+
+    .tea-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .reveal-meta {
+      background: rgba(18, 16, 28, 0.92);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .reveal-date {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--amber-light);
+    }
+
+    .reveal-caption {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .diff-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald-light);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .player-results-strip {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .res-card {
+      background: #14111f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .mini-chain {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid transparent;
+    }
+
+    /* Рамка встроенного телефона-симулятора */
+    .phone-sim-shell {
+      background: #0e0b16;
+      border: 4px solid #3c3456;
+      border-radius: 30px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      position: sticky;
+      top: 78px;
+    }
+
+    .phone-notch {
+      width: 90px;
+      height: 10px;
+      background: #2c2544;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+    }
+
+    .phone-ui-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Полноэкранный мобильный пульт игрока (?join=XXXX) */
+    .remote-screen {
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Ползунок года */
+    .year-slider {
+      width: 100%;
+      height: 12px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+
+    /* Подиум и конфетти */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 640px) {
+      .podium-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .podium-col {
+      background: #14111f;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .podium-col.place-1 {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), #14111f);
+      padding-top: 28px;
+    }
+
+    .podium-col.place-2 {
+      border-color: #cbd5e1;
+      padding-top: 20px;
+    }
+
+    .podium-col.place-3 {
+      border-color: #d97706;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Модальное окно */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(8, 6, 14, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: min(920px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #2c2544;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.ok { background: #065f46; border-color: #34d399; color: #ecfdf5; }
+    .toast.err { background: #881337; border-color: #f43f5e; color: #fff1f2; }
+
+    details.gh-guide {
+      margin-top: 14px;
+      background: #14111f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    details.gh-guide summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--amber-light);
+      font-size: 13px;
+    }
+    details.gh-guide ol {
+      margin: 8px 0 4px;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    details.gh-guide code {
+      background: rgba(255, 247, 237, 0.08);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- Скрытые input для выбора файлов и папок -->
+  <input id="input-folder" type="file" webkitdirectory multiple accept="image/*" class="hidden">
+  <input id="input-files" type="file" multiple accept="image/*" class="hidden">
+  <input id="input-json" type="file" accept=".json,application/json" class="hidden">
+  <input id="input-bgm" type="file" accept="audio/*" class="hidden">
+
+  <!-- ==================== РЕЖИМ ХОСТА (ТВ / НОУТБУК) ==================== -->
+  <div id="host-root">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <circle cx="8.5" cy="9.5" r="1.5"></circle>
+              <path d="M21 15l-5-5L5 20"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Кадры <span>Памяти</span></h1>
+            <div class="privacy-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              Фото только в RAM • На телефоны уходят лишь рамки А/Б/В/Г
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Встроенный плеер уютной фоновой музыки -->
+          <div class="music-wrap">
+            <div id="music-pill" class="music-pill">
+              <button id="btn-music-toggle" type="button" class="music-toggle-btn" title="Включить или выключить фоновую музыку (клавиша M)">
+                <span id="music-icon">♪</span>
+                <span id="music-label">Музыка: Выкл</span>
+              </button>
+              <button id="btn-music-cfg" type="button" class="music-cfg-btn" title="Настройки музыки">▾</button>
+            </div>
+            <div id="music-popover" class="music-popover hidden">
+              <div style="font-weight:800; font-size:14px; margin-bottom:8px;">Фоновая музыка (встроена)</div>
+              <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">
+                Работает всегда на любом ТВ и ПК без загрузки MP3. Настройки сохраняются автоматически.
+              </div>
+              <label for="music-track-select" style="display:block; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px;">МЕЛОДИЯ</label>
+              <select id="music-track-select" class="select-ctrl" style="margin-bottom:10px;">
+                <option value="evening">Зимний вечер (электропиано)</option>
+                <option value="box">Шкатулка (уютное арпеджио)</option>
+                <option value="lounge">Тёплый лаунж (спокойный джаз)</option>
+                <option value="custom">Свой MP3 (из браузера)</option>
+              </select>
+              <label for="music-vol-slider" style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px;">
+                <span>ГРОМКОСТЬ</span><span id="music-vol-label">35%</span>
+              </label>
+              <input id="music-vol-slider" type="range" min="0" max="100" value="35" style="width:100%; accent-color:var(--amber); margin-bottom:10px;">
+              <label style="display:flex; align-items:center; gap:7px; font-size:13px; cursor:pointer; margin-bottom:10px;">
+                <input id="music-sfx-check" type="checkbox" checked style="accent-color:var(--amber); width:16px; height:16px;">
+                Звуковые эффекты (клик, победа)
+              </label>
+              <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:10px;">
+                <button id="btn-pick-bgm" type="button" class="btn btn-sm">Загрузить свой MP3 (в IndexedDB)</button>
+                <button id="btn-try-local-bgm" type="button" class="btn btn-sm">Проверить ./bgm.mp3 рядом с сайтом</button>
+                <div id="custom-bgm-status" style="font-size:11px; color:var(--muted);"></div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="nav-tabs" aria-label="Разделы">
+            <button class="nav-btn active" data-view="hub" type="button">Игровой хаб</button>
+            <button class="nav-btn" data-view="photos" type="button">Мои фото и даты</button>
+            <button class="nav-btn" data-view="qr" type="button">Телефоны и QR</button>
+            <button class="nav-btn" data-view="play" type="button">Игровой экран</button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ===== 1. ИГРОВОЙ ХАБ ===== -->
+      <section id="view-hub">
+        <div class="hub-hero">
+          <div>
+            <h2 style="margin:0 0 6px; font-size:26px; font-weight:900;">Тёплая семейная викторина для ТВ</h2>
+            <p style="margin:0; color:var(--text-soft); font-size:15px;">
+              На телевизоре — фотографии в цветных узорчатых рамках. На телефонах гостей — пустые рамки, которые можно переставлять пальцами.
+            </p>
+          </div>
+          <div class="hub-stats-row">
+            <span class="stat-pill">Фото с датами: <strong id="hub-stat-photos">0</strong></span>
+            <span class="stat-pill">Близких пар (&lt;90 дн): <strong id="hub-stat-close">0</strong></span>
+            <span class="stat-pill">Участников: <strong id="hub-stat-players">0</strong></span>
+          </div>
+        </div>
+
+        <div class="modes-grid" id="modes-grid">
+          <button type="button" class="mode-card active" data-mode="mix">
+            <h3>Микс-турнир</h3>
+            <p>Чередует «4 по порядку», «Что было раньше?» и (по желанию) «Угадай год».</p>
+          </button>
+          <button type="button" class="mode-card" data-mode="order4">
+            <h3>4 по порядку</h3>
+            <p>Расставьте 4 фото от старого к новому, переставляя пустые рамки на телефоне.</p>
+          </button>
+          <button type="button" class="mode-card" data-mode="earlier">
+            <h3>Что было раньше?</h3>
+            <p>Близкие по датам пары фото рядом. Два больших слота-рамки на телефоне.</p>
+          </button>
+          <button type="button" class="mode-card" data-mode="year">
+            <h3>Угадай год</h3>
+            <p>Одно фото на ТВ и удобный ползунок года на телефоне с кнопками -1/+1.</p>
+          </button>
+          <button type="button" class="mode-card" data-mode="tea">
+            <h3>Режим под чай</h3>
+            <p>Уютное фоновое слайд-шоу с датами и историями без таймеров и очков.</p>
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="settings-grid">
+            <div class="setting-box">
+              <label for="cfg-rounds">Количество раундов</label>
+              <select id="cfg-rounds" class="select-ctrl">
+                <option value="4">4 раунда</option>
+                <option value="6" selected>6 раундов</option>
+                <option value="8">8 раундов</option>
+                <option value="10">10 раундов</option>
+                <option value="12">12 раундов</option>
+              </select>
+            </div>
+
+            <div class="setting-box">
+              <label for="cfg-closeness">Близость дат</label>
+              <select id="cfg-closeness" class="select-ctrl">
+                <option value="extreme">Экстрим (самые близкие!)</option>
+                <option value="smart" selected>Умно-близкие (часы–год)</option>
+                <option value="wide">Разные годы (спокойнее)</option>
+              </select>
+            </div>
+
+            <div class="setting-box">
+              <label for="cfg-timer">Таймер раунда</label>
+              <select id="cfg-timer" class="select-ctrl">
+                <option value="0" selected>Без таймера (уютно)</option>
+                <option value="30">30 секунд</option>
+                <option value="45">45 секунд</option>
+                <option value="60">60 секунд</option>
+              </select>
+            </div>
+
+            <div class="setting-box">
+              <label for="cfg-control">Управление</label>
+              <select id="cfg-control" class="select-ctrl">
+                <option value="sim" selected>Офлайн + эмулятор телефона</option>
+                <option value="qr">Телефоны как пульты (QR / код)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:13px; color:var(--text-soft);">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                <input id="cfg-mix-year" type="checkbox" checked style="accent-color:var(--amber); width:16px; height:16px;">
+                Включить «Угадай год» в микс
+              </label>
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                <input id="cfg-sound" type="checkbox" checked style="accent-color:var(--amber); width:16px; height:16px;">
+                Звуки (Web Audio)
+              </label>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button id="btn-hub-demo" type="button" class="btn">Перезагрузить демо-набор (14)</button>
+              <button id="btn-start-game" type="button" class="btn btn-amber btn-lg">Начать игру →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 2. МОИ ФОТО И ДАТЫ ===== -->
+      <section id="view-photos" class="hidden">
+        <div id="dropzone" class="dropzone">
+          <h2 style="margin:0 0 6px; font-size:21px; font-weight:900;">Перетащите папку или фото сюда</h2>
+          <p style="margin:0; font-size:14px; color:var(--text-soft);">
+            Полностью локальный бинарный JPEG EXIF-парсер + разбор имён файлов (включая предупреждение для WhatsApp). GPS-координаты не читаются и не сохраняются.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px;">
+            <button id="btn-pick-folder" type="button" class="btn btn-amber">Выбрать папку</button>
+            <button id="btn-pick-files" type="button" class="btn">Выбрать файлы</button>
+            <button id="btn-import-json" type="button" class="btn">Загрузить dates.json</button>
+            <button id="btn-export-json" type="button" class="btn btn-emerald">Скачать dates.json (без фото)</button>
+            <button id="btn-restore-demo" type="button" class="btn">Вернуть демо-набор</button>
+            <button id="btn-clear-photos" type="button" class="btn btn-danger">Очистить всё</button>
+          </div>
+        </div>
+
+        <div id="close-pairs-box" class="panel" style="margin-top:14px;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:14px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;" id="photo-filters">
+            <button type="button" class="chip active" data-pfilter="all">Все</button>
+            <button type="button" class="chip" data-pfilter="ready">Готовы к игре</button>
+            <button type="button" class="chip" data-pfilter="missing">Нужна дата</button>
+            <button type="button" class="chip" data-pfilter="whatsapp">WhatsApp</button>
+            <button type="button" class="chip" data-pfilter="gps">С GPS-тегом</button>
+          </div>
+          <div id="photo-count-label" style="font-size:13px; color:var(--muted); font-weight:700;"></div>
+        </div>
+
+        <div id="photo-grid" class="photo-grid"></div>
+      </section>
+
+      <!-- ===== 3. ТЕЛЕФОНЫ И QR ===== -->
+      <section id="view-qr" class="hidden">
+        <div class="panel" style="margin-bottom:16px; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.08);">
+          <strong style="color:var(--emerald-light);">Щит приватности:</strong>
+          Фотографии остаются <strong>ТОЛЬКО</strong> в оперативной памяти этого компьютера. На телефоны передаются лишь коды рамок (А/Б/В/Г), имена игроков и очки.
+        </div>
+
+        <div class="qr-layout">
+          <div class="qr-card">
+            <div style="font-size:13px; font-weight:800; color:#57534e;">КОД КОМНАТЫ</div>
+            <div id="room-code-display" class="room-code-big">4821</div>
+            <canvas id="qr-canvas" width="240" height="240"></canvas>
+            <div id="qr-url-preview" class="qr-url-preview">https://mitr1010.github.io/kadry.html?join=4821</div>
+            <div id="qr-note" style="font-size:12px; color:#57534e; max-width:290px;">
+              Отсканируйте камерой смартфона, чтобы сразу открыть пульт игрока.
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+              <button id="btn-copy-link" type="button" class="btn btn-amber btn-sm">Скопировать ссылку</button>
+              <button id="btn-open-remote-tab" type="button" class="btn btn-sm" style="background:#1d182d; color:#fff;">Открыть пульт рядом</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin:0 0 10px; font-size:18px;">Базовый адрес для QR-кода</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <input id="qr-base-url" type="text" class="input-ctrl" style="flex:1; min-width:220px;" placeholder="https://mitr1010.github.io/kadry.html">
+              <button id="btn-apply-base-url" type="button" class="btn">Обновить QR</button>
+              <button id="btn-reset-base-url" type="button" class="btn btn-sm">Короткий по умолчанию</button>
+            </div>
+            <div id="qr-warn" class="hidden" style="margin-bottom:12px; padding:9px 12px; border-radius:10px; background:var(--rose-bg); border:1px solid var(--coral); font-size:13px; color:#fecdd3;"></div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <button id="btn-enable-webrtc" type="button" class="btn btn-emerald">Включить удалённые телефоны (WebRTC)</button>
+              <button id="btn-regen-room" type="button" class="btn">Новый код комнаты</button>
+            </div>
+            <div id="webrtc-status" style="font-size:13px; color:var(--text-soft); margin-bottom:16px;">
+              Связь: <strong>Локальный BroadcastChannel</strong> (работает мгновенно между вкладками одного браузера). Для телефонов по интернету/Wi-Fi нажмите «Включить удалённые телефоны».
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h3 style="margin:0; font-size:18px;">Участники</h3>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btn-add-local" type="button" class="btn btn-sm">+ Локальный игрок</button>
+                <button id="btn-add-bot" type="button" class="btn btn-sm">+ Виртуальный бот</button>
+              </div>
+            </div>
+            <div id="players-list"></div>
+
+            <details class="gh-guide">
+              <summary>Как выложить рядом с music.html на GitHub Pages за 1 минуту</summary>
+              <ol>
+                <li>Сохраните этот файл под именем <code>kadry.html</code>.</li>
+                <li>Откройте ваш репозиторий <code>mitr1010/mitr1010.github.io</code> на GitHub.</li>
+                <li>Нажмите <strong>Add file → Upload files</strong>, перетащите <code>kadry.html</code> и нажмите <strong>Commit changes</strong>.</li>
+                <li>Через минуту игра откроется по адресу <code>https://mitr1010.github.io/kadry.html</code> — QR-код уже настроен на него!</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. ИГРОВОЙ ЭКРАН + ТЕЛЕФОН-СИМУЛЯТОР ===== -->
+      <section id="view-play" class="hidden">
+        <div id="game-layout" class="game-layout with-sim">
+          <div id="tv-stage" class="tv-stage"></div>
+
+          <aside id="sim-panel" class="phone-sim-shell">
+            <div class="phone-notch"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
+              <select id="sim-player-select" class="select-ctrl" style="padding:6px 9px; font-size:12px;" aria-label="Игрок на эмуляторе"></select>
+              <button id="btn-hide-sim" type="button" class="btn btn-sm" title="Скрыть телефон-симулятор">✕</button>
+            </div>
+            <div id="sim-phone-body" class="phone-ui-inner"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== ПОЛНОЭКРАННЫЙ ПУЛЬТ ИГРОКА (?join=XXXX) ==================== -->
+  <div id="remote-root" class="remote-screen hidden"></div>
+
+  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ / ПОДТВЕРЖДЕНИЯ -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * КОНСТАНТЫ: 4 УНИКАЛЬНЫЕ УЗОРЧАТЫЕ РАМКИ
+       * ===================================================================== */
+      var FRAMES = [
+        { id: 'coral',   name: 'Коралл',  letter: 'А', shape: '◆', color: '#f43f5e', cls: 'frame-coral' },
+        { id: 'sky',     name: 'Сапфир',  letter: 'Б', shape: '●', color: '#38bdf8', cls: 'frame-sky' },
+        { id: 'emerald', name: 'Изумруд', letter: 'В', shape: '▲', color: '#10b981', cls: 'frame-emerald' },
+        { id: 'amber',   name: 'Янтарь',  letter: 'Г', shape: '■', color: '#f59e0b', cls: 'frame-amber' }
+      ];
+
+      var DEFAULT_BASE_URL = 'https://mitr1010.github.io/kadry.html';
+
+      function getFrame(id) {
+        for (var i = 0; i < FRAMES.length; i++) {
+          if (FRAMES[i].id === id) return FRAMES[i];
+        }
+        return FRAMES[0];
+      }
+
+      /* =====================================================================
+       * БЕЗОПАСНОЕ ХРАНИЛИЩЕ И УТИЛИТЫ (С ЗАЩИТОЙ ОТ SANDBOX)
+       * ===================================================================== */
+      function byId(id) { return document.getElementById(id); }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+      function safeGetLS(key, fallback) {
+        try {
+          var v = window.localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (e) { return fallback; }
+      }
+
+      function safeSetLS(key, val) {
+        try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+      }
+
+      var toastTimer = null;
+      function showToast(msg, type) {
+        var el = byId('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'toast' + (type ? ' ' + type : '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+      }
+
+      window.addEventListener('error', function (ev) {
+        if (ev && ev.message) {
+          showToast('Произошёл сбой: ' + String(ev.message).slice(0, 90), 'err');
+        }
+      });
+
+      /* =====================================================================
+       * СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+       * ===================================================================== */
+      function randomRoomDigits() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+      }
+
+      var state = {
+        view: 'hub',
+        isRemoteMode: false,
+        roomCode: randomRoomDigits(),
+        baseUrl: DEFAULT_BASE_URL,
+        photos: [],
+        photoFilter: 'all',
+        players: [
+          { id: 'loc_1', name: 'Анна', score: 0, streak: 0, isBot: false, isRemote: false, perfectOrders: 0, closeHits: 0 },
+          { id: 'loc_2', name: 'Дмитрий', score: 0, streak: 0, isBot: false, isRemote: false, perfectOrders: 0, closeHits: 0 }
+        ],
+        simPlayerId: 'loc_1',
+        showSim: true,
+        settings: {
+          mode: 'mix',
+          rounds: 6,
+          closeness: 'smart',
+          timer: 0,
+          control: 'sim',
+          mixYear: true,
+          sound: true,
+          musicOn: false,
+          musicTrack: 'evening',
+          musicVol: 0.35
+        },
+        game: {
+          phase: 'idle',
+          round: 0,
+          totalRounds: 6,
+          roundType: 'order4',
+          items: [],
+          correctOrderIds: [],
+          diffMs: 0,
+          diffLabel: '',
+          usedPhotoIds: {},
+          usedPairKeys: {},
+          answers: {},
+          roundResults: {},
+          timeLeft: 0,
+          timerHandle: null,
+          teaIndex: 0,
+          teaPlaying: true,
+          teaHandle: null
+        },
+        simDraft: {
+          order: [],
+          selectedIdx: -1,
+          pickedFrame: null,
+          yearVal: 2021
+        },
+        remote: {
+          name: '',
+          playerId: null,
+          connected: false,
+          statusText: 'Подключение…',
+          draftOrder: [],
+          selectedIdx: -1,
+          pickedFrame: null,
+          yearVal: 2021,
+          submittedRound: -1,
+          gameSnap: null
+        }
+      };
+
+      /* Загрузка сохранённых настроек музыки и адреса */
+      function loadPreferences() {
+        var savedSound = safeGetLS('kp_sound', '1');
+        state.settings.sound = (savedSound !== '0');
+        state.settings.musicTrack = safeGetLS('kp_music_track', 'evening');
+        state.settings.musicOn = (safeGetLS('kp_music_on', '0') === '1');
+        var vol = parseFloat(safeGetLS('kp_music_vol', '0.35'));
+        if (!isNaN(vol) && vol >= 0 && vol <= 1) state.settings.musicVol = vol;
+        var savedBase = safeGetLS('kp_base_url', '');
+        if (savedBase && savedBase.length <= 180) state.baseUrl = savedBase;
+      }
+
+      /* =====================================================================
+       * ВСТРОЕННАЯ ФОНОВАЯ МУЗЫКА И ЗВУКОВЫЕ ЭФФЕКТЫ (WEB AUDIO + INDEXEDDB)
+       * ===================================================================== */
+      var audioCtx = null;
+      var musicMasterGain = null;
+      var musicTimer = null;
+      var musicStep = 0;
+      var musicActive = false;
+      var customAudioEl = null;
+      var customAudioUrl = null;
+      var pendingAutoMusic = false;
+
+      function ensureAudioCtx() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+            musicMasterGain = audioCtx.createGain();
+            musicMasterGain.gain.value = state.settings.musicVol * 0.45;
+            musicMasterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function playTone(freq, dur, type, vol) {
+        if (!state.settings.sound) return;
+        try {
+          var ctx = ensureAudioCtx();
+          if (!ctx) return;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function sfxClick() { playTone(520, 0.055, 'triangle', 0.06); }
+      function sfxSwap() { playTone(420, 0.05, 'sine', 0.055); }
+      function sfxGood() {
+        playTone(523.25, 0.14, 'sine', 0.08);
+        setTimeout(function () { playTone(659.25, 0.16, 'sine', 0.08); }, 90);
+        setTimeout(function () { playTone(783.99, 0.28, 'sine', 0.09); }, 180);
+      }
+      function sfxBad() {
+        playTone(260, 0.18, 'triangle', 0.075);
+        setTimeout(function () { playTone(207, 0.24, 'triangle', 0.07); }, 120);
+      }
+      function sfxFanfare() {
+        var notes = [523.25, 659.25, 783.99, 1046.5];
+        for (var i = 0; i < notes.length; i++) {
+          (function (n, idx) {
+            setTimeout(function () { playTone(n, 0.36, 'triangle', 0.09); }, idx * 120);
+          })(notes[i], i);
+        }
+      }
+
+      /* Мягкая нота для встроенного синтезатора фоновой музыки */
+      function playSoftNote(freq, dur, wave, amp, cutoff) {
+        try {
+          var ctx = ensureAudioCtx();
+          if (!ctx || !musicMasterGain) return;
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var flt = ctx.createBiquadFilter();
+          var g = ctx.createGain();
+          osc.type = wave || 'sine';
+          osc.frequency.value = freq;
+          flt.type = 'lowpass';
+          flt.frequency.value = cutoff || 1400;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(amp, now + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(flt);
+          flt.connect(g);
+          g.connect(musicMasterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.04);
+        } catch (e) {}
+      }
+
+      var TRACK_DATA = {
+        evening: {
+          stepMs: 900,
+          chords: [
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [146.83, 174.61, 220.00, 261.63], // Dm7
+            [196.00, 233.08, 293.66, 349.23], // Gm7
+            [130.81, 246.94, 293.66, 329.63]  // Cmaj9
+          ],
+          melody: [523.25, 0, 440.00, 392.00, 349.23, 0, 440.00, 329.63, 293.66, 0, 349.23, 440.00, 392.00, 0, 329.63, 0]
+        },
+        box: {
+          stepMs: 420,
+          chords: [
+            [261.63, 329.63, 392.00], // C
+            [220.00, 261.63, 329.63], // Am
+            [174.61, 220.00, 261.63], // F
+            [196.00, 246.94, 293.66]  // G
+          ],
+          melody: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 523.25, 698.46, 587.33, 523.25, 440.00, 587.33, 783.99, 659.25, 587.33]
+        },
+        lounge: {
+          stepMs: 680,
+          chords: [
+            [196.00, 246.94, 293.66, 369.99], // Gmaj7
+            [164.81, 196.00, 246.94, 293.66], // Em7
+            [220.00, 261.63, 329.63, 392.00], // Am7
+            [146.83, 220.00, 261.63, 329.63]  // D9
+          ],
+          melody: [493.88, 0, 440.00, 392.00, 329.63, 392.00, 0, 440.00, 493.88, 523.25, 493.88, 392.00, 369.99, 0, 293.66, 0]
+        }
+      };
+
+      function stopMusicEngines() {
+        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+        if (customAudioEl) {
+          try { customAudioEl.pause(); } catch (e) {}
+        }
+        musicActive = false;
+      }
+
+      function tickSynthMusic() {
+        if (!musicActive || !state.settings.musicOn) return;
+        var track = TRACK_DATA[state.settings.musicTrack] || TRACK_DATA.evening;
+        var beat = musicStep % 16;
+        var chordIdx = Math.floor(beat / 4) % track.chords.length;
+        if (beat % 4 === 0) {
+          var ch = track.chords[chordIdx];
+          for (var i = 0; i < ch.length; i++) {
+            var wave = state.settings.musicTrack === 'box' ? 'sine' : 'triangle';
+            var dur = (track.stepMs * 4.2) / 1000;
+            playSoftNote(ch[i], dur, wave, state.settings.musicTrack === 'box' ? 0.045 : 0.06, 950);
+          }
+        }
+        var mn = track.melody[beat];
+        if (mn > 0) {
+          var mWave = state.settings.musicTrack === 'box' ? 'sine' : 'sine';
+          var mCut = state.settings.musicTrack === 'box' ? 2800 : 1800;
+          playSoftNote(mn, (track.stepMs * 1.9) / 1000, mWave, state.settings.musicTrack === 'box' ? 0.08 : 0.065, mCut);
+        }
+        musicStep++;
+      }
+
+      function startMusic() {
+        stopMusicEngines();
+        state.settings.musicOn = true;
+        safeSetLS('kp_music_on', '1');
+        updateMusicUI();
+
+        if (state.settings.musicTrack === 'custom' && customAudioEl) {
+          try {
+            customAudioEl.volume = state.settings.musicVol;
+            customAudioEl.loop = true;
+            var p = customAudioEl.play();
+            if (p && p.catch) p.catch(function () {});
+            musicActive = true;
+            return;
+          } catch (e) {}
+        }
+
+        ensureAudioCtx();
+        var track = TRACK_DATA[state.settings.musicTrack] || TRACK_DATA.evening;
+        musicActive = true;
+        tickSynthMusic();
+        musicTimer = setInterval(tickSynthMusic, track.stepMs);
+      }
+
+      function pauseMusic() {
+        state.settings.musicOn = false;
+        safeSetLS('kp_music_on', '0');
+        stopMusicEngines();
+        updateMusicUI();
+      }
+
+      function updateMusicVolume() {
+        var vol = state.settings.musicVol;
+        if (musicMasterGain && audioCtx) {
+          try { musicMasterGain.gain.setValueAtTime(vol * 0.45, audioCtx.currentTime); } catch (e) {}
+        }
+        if (customAudioEl) {
+          try { customAudioEl.volume = vol; } catch (e) {}
+        }
+        var lbl = byId('music-vol-label');
+        if (lbl) lbl.textContent = Math.round(vol * 100) + '%';
+      }
+
+      function updateMusicUI() {
+        var pill = byId('music-pill');
+        var lbl = byId('music-label');
+        var sel = byId('music-track-select');
+        var sld = byId('music-vol-slider');
+        var sfx = byId('music-sfx-check');
+        var cfgSnd = byId('cfg-sound');
+        if (pill) pill.classList.toggle('playing', state.settings.musicOn);
+        if (lbl) {
+          if (!state.settings.musicOn) lbl.textContent = 'Музыка: Выкл';
+          else if (state.settings.musicTrack === 'box') lbl.textContent = 'Шкатулка';
+          else if (state.settings.musicTrack === 'lounge') lbl.textContent = 'Лаунж';
+          else if (state.settings.musicTrack === 'custom') lbl.textContent = 'Свой MP3';
+          else lbl.textContent = 'Зимний вечер';
+        }
+        if (sel) sel.value = state.settings.musicTrack;
+        if (sld) sld.value = String(Math.round(state.settings.musicVol * 100));
+        if (sfx) sfx.checked = state.settings.sound;
+        if (cfgSnd) cfgSnd.checked = state.settings.sound;
+        updateMusicVolume();
+      }
+
+      /* Сохранение/чтение пользовательского MP3 в IndexedDB */
+      function openBgmDb(cb) {
+        try {
+          if (!window.indexedDB) { cb(null); return; }
+          var req = window.indexedDB.open('kadry_bgm_db', 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains('tracks')) db.createObjectStore('tracks');
+          };
+          req.onsuccess = function (e) { cb(e.target.result); };
+          req.onerror = function () { cb(null); };
+        } catch (e) { cb(null); }
+      }
+
+      function saveCustomBgmBlob(file) {
+        openBgmDb(function (db) {
+          if (db) {
+            try {
+              var tx = db.transaction('tracks', 'readwrite');
+              tx.objectStore('tracks').put({ blob: file, name: file.name }, 'main');
+            } catch (e) {}
+          }
+        });
+        attachCustomAudioBlob(file, file.name);
+      }
+
+      function attachCustomAudioBlob(blob, label) {
+        try {
+          if (customAudioUrl) { try { URL.revokeObjectURL(customAudioUrl); } catch (e) {} }
+          customAudioUrl = URL.createObjectURL(blob);
+          customAudioEl = new Audio(customAudioUrl);
+          customAudioEl.loop = true;
+          customAudioEl.volume = state.settings.musicVol;
+          var st = byId('custom-bgm-status');
+          if (st) st.textContent = 'Загружен: ' + (label || 'свой MP3');
+        } catch (e) {}
+      }
+
+      function restoreCustomBgm() {
+        openBgmDb(function (db) {
+          if (!db) return;
+          try {
+            var tx = db.transaction('tracks', 'readonly');
+            var req = tx.objectStore('tracks').get('main');
+            req.onsuccess = function () {
+              var val = req.result;
+              if (val && val.blob) {
+                attachCustomAudioBlob(val.blob, val.name);
+              }
+            };
+          } catch (e) {}
+        });
+      }
+
+      /* =====================================================================
+       * ДАТЫ И ЧЕСТНЫЙ АЛГОРИТМ СРАВНЕНИЯ ТОЧНОСТИ
+       * ===================================================================== */
+      var MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+      var MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+      function isValidYMD(y, m, d) {
+        if (y < 1950 || y > 2035 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+        var dt = new Date(y, m - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+      }
+
+      function makeDateObj(y, m, d, hh, mm, precision) {
+        if (!y) return { precision: 'none', year: null, month: null, day: null, hour: 0, minute: 0, ts: null, iso: '' };
+        var prec = precision || 'year';
+        var mo = m || 1;
+        var da = d || 1;
+        var hr = hh || 0;
+        var mi = mm || 0;
+        var ts = new Date(y, mo - 1, da, hr, mi, 0).getTime();
+        var iso = String(y);
+        if (prec === 'month') iso = y + '-' + pad2(mo);
+        else if (prec === 'day') iso = y + '-' + pad2(mo) + '-' + pad2(da);
+        else if (prec === 'time') iso = y + '-' + pad2(mo) + '-' + pad2(da) + ' ' + pad2(hr) + ':' + pad2(mi);
+        return { precision: prec, year: y, month: m || null, day: d || null, hour: hr, minute: mi, ts: ts, iso: iso };
+      }
+
+      function formatPhotoDate(p) {
+        var d = p.dateObj;
+        if (!d || d.precision === 'none' || !d.year) return 'Без даты';
+        if (d.precision === 'year') return d.year + ' г.';
+        if (d.precision === 'month') return (MONTHS_NOM[d.month - 1] || '') + ' ' + d.year;
+        if (d.precision === 'day') return d.day + ' ' + (MONTHS_GEN[d.month - 1] || '') + ' ' + d.year;
+        return d.day + ' ' + (MONTHS_GEN[d.month - 1] || '') + ' ' + d.year + ', ' + pad2(d.hour) + ':' + pad2(d.minute);
+      }
+
+      function compareDates(a, b) {
+        var da = a.dateObj, db = b.dateObj;
+        if (!da || !db || da.precision === 'none' || db.precision === 'none') return 0;
+        if (da.year !== db.year) return da.year < db.year ? -1 : 1;
+        if (da.precision === 'year' || db.precision === 'year') return 0;
+        if (da.month !== db.month) return da.month < db.month ? -1 : 1;
+        if (da.precision === 'month' || db.precision === 'month') return 0;
+        if (da.day !== db.day) return da.day < db.day ? -1 : 1;
+        if (da.precision === 'day' || db.precision === 'day') return 0;
+        var minA = da.hour * 60 + da.minute;
+        var minB = db.hour * 60 + db.minute;
+        if (minA === minB) return 0;
+        return minA < minB ? -1 : 1;
+      }
+
+      function absDiffMs(a, b) {
+        if (!a.dateObj || !b.dateObj || a.dateObj.ts === null || b.dateObj.ts === null) return 9e15;
+        return Math.abs(a.dateObj.ts - b.dateObj.ts);
+      }
+
+      function formatDiffHuman(ms) {
+        var totalMin = Math.round(ms / 60000);
+        if (totalMin < 60) return totalMin + ' мин.';
+        var totalHours = Math.floor(totalMin / 60);
+        var remMin = totalMin % 60;
+        if (totalHours < 24) {
+          return remMin > 0 ? (totalHours + ' ч ' + remMin + ' мин') : (totalHours + ' ч');
+        }
+        var days = Math.round(ms / 86400000);
+        if (days < 32) return days + ' дн.';
+        var months = Math.floor(days / 30.4);
+        var remDays = Math.round(days - months * 30.4);
+        if (months < 12) {
+          return remDays > 2 ? (months + ' мес. ' + remDays + ' дн.') : (months + ' мес.');
+        }
+        var years = Math.floor(days / 365.25);
+        var remMo = Math.floor((days - years * 365.25) / 30.4);
+        return remMo > 0 ? (years + ' г. ' + remMo + ' мес.') : (years + ' г.');
+      }
+
+      /* =====================================================================
+       * БИНАРНЫЙ JPEG EXIF-ПАРСЕР (DataView + ArrayBuffer, без библиотек)
+       * ===================================================================== */
+      function parseExifDateStr(str) {
+        if (!str) return null;
+        var m = str.match(/^(\d{4}):(\d{2}):(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?/);
+        if (!m) return null;
+        var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+        if (!isValidYMD(y, mo, d)) return null;
+        var hasTime = (m[4] !== undefined && m[5] !== undefined);
+        var hh = hasTime ? parseInt(m[4], 10) : 0;
+        var mm = hasTime ? parseInt(m[5], 10) : 0;
+        return makeDateObj(y, mo, d, hh, mm, hasTime ? 'time' : 'day');
+      }
+
+      function readAscii(view, off, len, end) {
+        if (off < 0 || off + len > end || off + len > view.byteLength) return '';
+        var out = '';
+        for (var i = 0; i < len; i++) {
+          var c = view.getUint8(off + i);
+          if (c === 0) break;
+          out += String.fromCharCode(c);
+        }
+        return out.trim();
+      }
+
+      function readExifStr(view, entryOff, tiffStart, le, end) {
+        if (entryOff + 12 > end) return '';
+        var type = view.getUint16(entryOff + 2, le);
+        var count = view.getUint32(entryOff + 4, le);
+        if (type !== 2 || count === 0 || count > 128) return '';
+        if (count <= 4) return readAscii(view, entryOff + 8, count, end);
+        var valOff = view.getUint32(entryOff + 8, le);
+        return readAscii(view, tiffStart + valOff, count, end);
+      }
+
+      function parseJpegExif(buf) {
+        var res = { original: null, digitized: null, modify: null, hasGps: false };
+        try {
+          var view = new DataView(buf);
+          if (view.byteLength < 4 || view.getUint16(0, false) !== 0xFFD8) return res;
+          var off = 2;
+          while (off + 4 <= view.byteLength) {
+            var marker = view.getUint16(off, false);
+            off += 2;
+            if (marker === 0xFFDA || marker === 0xFFD9 || (marker & 0xFF00) !== 0xFF00) break;
+            var segLen = view.getUint16(off, false);
+            if (segLen < 2 || off + segLen > view.byteLength) break;
+            if (marker === 0xFFE1 && segLen >= 16) {
+              var end = off + segLen;
+              if (readAscii(view, off + 2, 6, end) === 'Exif') {
+                var tiff = off + 8;
+                var endian = view.getUint16(tiff, false);
+                var le = (endian === 0x4949);
+                if ((le || endian === 0x4D4D) && view.getUint16(tiff + 2, le) === 0x002A) {
+                  var ifd0 = tiff + view.getUint32(tiff + 4, le);
+                  var exifPtr = 0;
+                  if (ifd0 + 2 <= end) {
+                    var cnt0 = view.getUint16(ifd0, le);
+                    for (var i = 0; i < cnt0; i++) {
+                      var eo = ifd0 + 2 + i * 12;
+                      if (eo + 12 > end) break;
+                      var tag = view.getUint16(eo, le);
+                      if (tag === 0x0132) res.modify = parseExifDateStr(readExifStr(view, eo, tiff, le, end));
+                      else if (tag === 0x8769) exifPtr = view.getUint32(eo + 8, le);
+                      else if (tag === 0x8825) res.hasGps = true;
+                    }
+                  }
+                  if (exifPtr > 0) {
+                    var ep = tiff + exifPtr;
+                    if (ep + 2 <= end) {
+                      var cntE = view.getUint16(ep, le);
+                      for (var j = 0; j < cntE; j++) {
+                        var eeo = ep + 2 + j * 12;
+                        if (eeo + 12 > end) break;
+                        var etag = view.getUint16(eeo, le);
+                        if (etag === 0x9003) res.original = parseExifDateStr(readExifStr(view, eeo, tiff, le, end));
+                        else if (etag === 0x9004) res.digitized = parseExifDateStr(readExifStr(view, eeo, tiff, le, end));
+                      }
+                    }
+                  }
+                }
+                break;
+              }
+            }
+            off += segLen;
+          }
+        } catch (e) {}
+        return res;
+      }
+
+      function parseFilenameDate(name) {
+        var s = String(name || '');
+        var m = s.match(/(?:IMG|VID)-(\d{4})(\d{2})(\d{2})-WA\d+/i);
+        if (m) {
+          var wy = +m[1], wm = +m[2], wd = +m[3];
+          if (isValidYMD(wy, wm, wd)) return { dateObj: makeDateObj(wy, wm, wd, 0, 0, 'day'), isWA: true, label: 'WhatsApp' };
+        }
+        m = s.match(/(?:IMG|PXL|DSC|PHOTO|SCREENSHOT)[_-](\d{4})(\d{2})(\d{2})(?:[_-](\d{2})(\d{2})(\d{2}))?/i);
+        if (m) {
+          var cy = +m[1], cm = +m[2], cd = +m[3];
+          if (isValidYMD(cy, cm, cd)) {
+            var ht = (m[4] !== undefined);
+            return { dateObj: makeDateObj(cy, cm, cd, ht ? +m[4] : 0, ht ? +m[5] : 0, ht ? 'time' : 'day'), isWA: false, label: 'Имя файла' };
+          }
+        }
+        m = s.match(/(^|[^\d])(\d{4})[-_.](\d{2})[-_.](\d{2})(?!\d)/);
+        if (m && isValidYMD(+m[2], +m[3], +m[4])) {
+          return { dateObj: makeDateObj(+m[2], +m[3], +m[4], 0, 0, 'day'), isWA: false, label: 'Имя файла' };
+        }
+        m = s.match(/(^|[^\d])(\d{2})\.(\d{2})\.(\d{4})(?!\d)/);
+        if (m && isValidYMD(+m[4], +m[3], +m[2])) {
+          return { dateObj: makeDateObj(+m[4], +m[3], +m[2], 0, 0, 'day'), isWA: false, label: 'Имя файла' };
+        }
+        return null;
+      }
+
+      /* =====================================================================
+       * 14 ТЁПЛЫХ ИЛЛЮСТРИРОВАННЫХ ДЕМО-ВОСПОМИНАНИЙ (INLINE SVG DATA-URI)
+       * ===================================================================== */
+      function buildSvgDataUri(bg1, bg2, title, motifSvg) {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="640" height="420" fill="url(#g)"/>' +
+          motifSvg +
+          '<rect x="0" y="346" width="640" height="74" fill="rgba(12,10,20,0.48)"/>' +
+          '<text x="320" y="392" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#fff7ed">' + title + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function createDemoPhotos() {
+        var defs = [
+          {
+            id: 'd1', name: 'old_family_2012.jpg', caption: 'Старое семейное фото у дома',
+            dateObj: makeDateObj(2012, 6, 15, 14, 0, 'year'), source: 'manual', isWA: false, hasGps: false,
+            bg1: '#785a3a', bg2: '#3d2c1c',
+            motif: '<circle cx="220" cy="175" r="46" fill="#e9d8be"/><circle cx="320" cy="160" r="52" fill="#f3e5cf"/><circle cx="420" cy="180" r="42" fill="#dfc9a6"/><rect x="170" y="220" width="300" height="100" rx="40" fill="#5c422a"/>'
+          },
+          {
+            id: 'd2', name: 'IMG_20150510.jpg', caption: 'Первый велосипед в парке',
+            dateObj: makeDateObj(2015, 5, 10, 11, 20, 'month'), source: 'exif', isWA: false, hasGps: true,
+            bg1: '#15803d', bg2: '#064e3b',
+            motif: '<circle cx="220" cy="245" r="58" fill="none" stroke="#fbbf24" stroke-width="14"/><circle cx="420" cy="245" r="58" fill="none" stroke="#fbbf24" stroke-width="14"/><path d="M220 245 L305 170 L420 245 M305 170 L325 245 M220 245 L325 245" stroke="#fef3c7" stroke-width="11" stroke-linecap="round" fill="none"/>'
+          },
+          {
+            id: 'd3', name: 'IMG_20180106_1800.jpg', caption: 'Зимний домик в горах',
+            dateObj: makeDateObj(2018, 1, 6, 18, 0, 'day'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#1e3a8a', bg2: '#0f172a',
+            motif: '<polygon points="100,320 260,120 420,320" fill="#334155"/><polygon points="290,320 450,140 590,320" fill="#1e293b"/><rect x="260" y="225" width="120" height="90" fill="#92400e"/><polygon points="240,230 320,175 400,230" fill="#f8fafc"/><rect x="295" y="255" width="50" height="40" fill="#fbbf24"/><circle cx="130" cy="95" r="24" fill="#fef3c7"/>'
+          },
+          {
+            id: 'd4', name: 'IMG_20190814_1930.jpg', caption: 'День рождения с большим тортом',
+            dateObj: makeDateObj(2019, 8, 14, 19, 30, 'day'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#9d174d', bg2: '#4c0519',
+            motif: '<rect x="190" y="210" width="260" height="95" rx="16" fill="#fbcfe8"/><rect x="225" y="160" width="190" height="60" rx="12" fill="#f9a8d4"/><rect x="275" y="110" width="12" height="52" fill="#fef08a"/><rect x="314" y="102" width="12" height="60" fill="#fef08a"/><rect x="353" y="110" width="12" height="52" fill="#fef08a"/><circle cx="281" cy="96" r="10" fill="#f59e0b"/><circle cx="320" cy="88" r="10" fill="#f59e0b"/><circle cx="359" cy="96" r="10" fill="#f59e0b"/>'
+          },
+          {
+            id: 'd5', name: 'IMG_20211103.jpg', caption: 'Кот уснул на тёплом диване',
+            dateObj: makeDateObj(2021, 11, 3, 15, 10, 'day'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#9a3412', bg2: '#431407',
+            motif: '<ellipse cx="320" cy="245" rx="120" ry="70" fill="#fb923c"/><circle cx="220" cy="205" r="46" fill="#fdba74"/><polygon points="188,175 198,132 224,166" fill="#fdba74"/><polygon points="222,166 248,130 256,178" fill="#fdba74"/><path d="M202 208 Q210 216 218 208 M228 208 Q236 216 244 208" stroke="#431407" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M430 250 Q485 210 470 160" stroke="#fb923c" stroke-width="18" fill="none" stroke-linecap="round"/>'
+          },
+          {
+            id: 'd6', name: 'IMG_20220420.jpg', caption: 'Поездка на поезде к родным',
+            dateObj: makeDateObj(2022, 4, 20, 9, 45, 'time'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#0369a1', bg2: '#172554',
+            motif: '<rect x="130" y="135" width="380" height="145" rx="22" fill="#e0f2fe"/><rect x="165" y="165" width="90" height="65" rx="10" fill="#38bdf8"/><rect x="275" y="165" width="90" height="65" rx="10" fill="#38bdf8"/><rect x="385" y="165" width="90" height="65" rx="10" fill="#38bdf8"/><line x1="80" y1="295" x2="560" y2="295" stroke="#94a3b8" stroke-width="12"/>'
+          },
+          {
+            id: 'd7', name: 'IMG_20230718.jpg', caption: 'Море и яркий закат',
+            dateObj: makeDateObj(2023, 7, 18, 20, 15, 'day'), source: 'exif', isWA: false, hasGps: true,
+            bg1: '#f97316', bg2: '#7c2d12',
+            motif: '<circle cx="320" cy="215" r="78" fill="#fef08a"/><rect x="0" y="230" width="640" height="120" fill="#0284c7"/><rect x="210" y="242" width="220" height="12" rx="6" fill="#fde047" opacity="0.8"/><rect x="250" y="268" width="140" height="10" rx="5" fill="#fde047" opacity="0.6"/>'
+          },
+          {
+            id: 'd8', name: 'IMG_20230922.jpg', caption: 'Золотая осень в старом парке',
+            dateObj: makeDateObj(2023, 9, 22, 16, 40, 'day'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#b45309', bg2: '#78350f',
+            motif: '<rect x="304" y="205" width="32" height="120" fill="#451a03"/><circle cx="320" cy="155" r="75" fill="#f59e0b"/><circle cx="245" cy="185" r="52" fill="#ea580c"/><circle cx="395" cy="185" r="52" fill="#facc15"/>'
+          },
+          {
+            id: 'd9', name: 'IMG-20240224-WA0001.jpeg', caption: 'Хоккейный матч на арене',
+            dateObj: makeDateObj(2024, 2, 24, 17, 0, 'day'), source: 'filename', isWA: true, hasGps: false,
+            bg1: '#1d4ed8', bg2: '#0f172a',
+            motif: '<ellipse cx="320" cy="255" rx="220" ry="70" fill="#e0f2fe"/><ellipse cx="320" cy="255" rx="45" ry="18" fill="none" stroke="#ef4444" stroke-width="6"/><line x1="320" y1="185" x2="320" y2="325" stroke="#ef4444" stroke-width="6"/><rect x="270" y="95" width="100" height="55" rx="8" fill="#fbbf24"/>'
+          },
+          {
+            id: 'd10', name: 'IMG_20240309_1300.jpg', caption: 'Весенняя прогулка по набережной',
+            dateObj: makeDateObj(2024, 3, 9, 13, 0, 'day'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#0d9488', bg2: '#115e59',
+            motif: '<circle cx="150" cy="110" r="36" fill="#fef08a"/><path d="M0 250 Q160 190 320 250 T640 240 L640 350 L0 350 Z" fill="#0284c7"/><path d="M210 215 Q260 165 310 215" stroke="#f0fdfa" stroke-width="6" fill="none"/><path d="M350 185 Q390 145 430 185" stroke="#f0fdfa" stroke-width="6" fill="none"/>'
+          },
+          {
+            id: 'd11', name: 'IMG_20240612_0830.jpg', caption: 'Утро на даче с горячим чаем',
+            dateObj: makeDateObj(2024, 6, 12, 8, 30, 'time'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#65a30d', bg2: '#365314',
+            motif: '<rect x="245" y="175" width="130" height="105" rx="18" fill="#fef3c7"/><path d="M375 200 C420 200 420 255 375 255" stroke="#fef3c7" stroke-width="14" fill="none"/><path d="M285 155 Q275 130 290 110 M325 150 Q315 125 330 105" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.8"/>'
+          },
+          {
+            id: 'd12', name: 'IMG_20240615_1745.jpg', caption: 'Летняя гроза над озером',
+            dateObj: makeDateObj(2024, 6, 15, 17, 45, 'time'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#4338ca', bg2: '#1e1b4b',
+            motif: '<circle cx="255" cy="145" r="55" fill="#cbd5e1"/><circle cx="330" cy="130" r="68" fill="#e2e8f0"/><circle cx="405" cy="150" r="48" fill="#cbd5e1"/><polygon points="330,180 285,255 322,255 298,320 368,232 328,232" fill="#facc15"/>'
+          },
+          {
+            id: 'd13', name: 'IMG_20251231_1610.jpg', caption: 'Домашний яблочный пирог',
+            dateObj: makeDateObj(2025, 12, 31, 16, 10, 'time'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#c2410c', bg2: '#7c2d12',
+            motif: '<ellipse cx="320" cy="240" rx="155" ry="68" fill="#f59e0b"/><ellipse cx="320" cy="226" rx="132" ry="52" fill="#fde68a"/><path d="M230 226 L410 226 M260 192 L380 260 M380 192 L260 260" stroke="#b45309" stroke-width="10"/>'
+          },
+          {
+            id: 'd14', name: 'IMG_20251231_2355.jpg', caption: 'Бой курантов у ёлки',
+            dateObj: makeDateObj(2025, 12, 31, 23, 55, 'time'), source: 'exif', isWA: false, hasGps: false,
+            bg1: '#065f46', bg2: '#0f172a',
+            motif: '<polygon points="320,75 215,205 425,205" fill="#10b981"/><polygon points="320,130 190,275 450,275" fill="#059669"/><rect x="296" y="275" width="48" height="45" fill="#78350f"/><circle cx="320" cy="70" r="18" fill="#fde047"/><circle cx="280" cy="185" r="10" fill="#f43f5e"/><circle cx="360" cy="220" r="10" fill="#fbbf24"/><circle cx="245" cy="245" r="10" fill="#38bdf8"/>'
+          }
+        ];
+
+        return defs.map(function (d) {
+          var srcEntry = { key: d.source, label: d.source === 'exif' ? 'EXIF DateTimeOriginal' : (d.isWA ? 'Имя файла (WhatsApp)' : 'Задана вручную'), dateObj: d.dateObj };
+          return {
+            id: d.id,
+            name: d.name,
+            relPath: 'Демо/' + d.name,
+            url: buildSvgDataUri(d.bg1, d.bg2, d.caption, d.motif),
+            isDemo: true,
+            caption: d.caption,
+            dateObj: d.dateObj,
+            sources: [srcEntry],
+            chosenSource: d.source,
+            excluded: false,
+            isWhatsApp: d.isWA,
+            hasGps: d.hasGps
+          };
+        });
+      }
+
+      /* =====================================================================
+       * ВСТРОЕННЫЙ ЧИСТЫЙ JS QR-КОД ГЕНЕРАТОР (VERSIONS 1..10, EC-L, GF(256))
+       * ===================================================================== */
+      var QRGen = (function () {
+        var EXP = new Array(512), LOG = new Array(256);
+        var x = 1;
+        for (var i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x = (x << 1) ^ ((x & 0x80) ? 0x11d : 0);
+        }
+        for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+
+        function gfMul(a, b) {
+          return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGenPoly(degree) {
+          var p = [1];
+          for (var i = 0; i < degree; i++) {
+            var next = new Array(p.length + 1);
+            for (var k = 0; k < next.length; k++) next[k] = 0;
+            for (var a = 0; a < p.length; a++) {
+              next[a] ^= p[a];
+              next[a + 1] ^= gfMul(p[a], EXP[i]);
+            }
+            p = next;
+          }
+          return p;
+        }
+
+        function rsEncode(data, ecLen) {
+          var gen = rsGenPoly(ecLen);
+          var rem = data.slice();
+          for (var i = 0; i < ecLen; i++) rem.push(0);
+          for (var d = 0; d < data.length; d++) {
+            var coef = rem[d];
+            if (coef !== 0) {
+              for (var g = 0; g < gen.length; g++) {
+                rem[d + g] ^= gfMul(gen[g], coef);
+              }
+            }
+          }
+          return rem.slice(data.length);
+        }
+
+        /* ISO/IEC 18004 EC-L таблицы для версий 1..10 */
+        var SPECS = {
+          1:  { data: 19,  ec: 7,  blocks: [19], align: [] },
+          2:  { data: 34,  ec: 10, blocks: [34], align: [6, 18] },
+          3:  { data: 55,  ec: 15, blocks: [55], align: [6, 22] },
+          4:  { data: 80,  ec: 20, blocks: [80], align: [6, 26] },
+          5:  { data: 108, ec: 26, blocks: [108], align: [6, 30] },
+          6:  { data: 136, ec: 18, blocks: [68, 68], align: [6, 34] },
+          7:  { data: 156, ec: 20, blocks: [78, 78], align: [6, 22, 38] },
+          8:  { data: 194, ec: 24, blocks: [97, 97], align: [6, 24, 42] },
+          9:  { data: 232, ec: 30, blocks: [116, 116], align: [6, 26, 46] },
+          10: { data: 274, ec: 18, blocks: [68, 68, 69, 69], align: [6, 28, 50] }
+        };
+
+        function encodeBytes(text) {
+          var bytes = [];
+          for (var i = 0; i < text.length; i++) {
+            var c = text.charCodeAt(i);
+            if (c < 128) {
+              bytes.push(c);
+            } else if (c < 2048) {
+              bytes.push(0xC0 | (c >> 6));
+              bytes.push(0x80 | (c & 0x3F));
+            } else {
+              bytes.push(0xE0 | (c >> 12));
+              bytes.push(0x80 | ((c >> 6) & 0x3F));
+              bytes.push(0x80 | (c & 0x3F));
+            }
+          }
+
+          var ver = 0;
+          for (var v = 1; v <= 10; v++) {
+            var lenBits = (v >= 10) ? 16 : 8;
+            var overheadBytes = Math.ceil((4 + lenBits) / 8);
+            if (bytes.length + overheadBytes <= SPECS[v].data) {
+              ver = v;
+              break;
+            }
+          }
+          if (!ver) return null;
+
+          var spec = SPECS[ver];
+          var bits = [];
+          function pushBits(val, len) {
+            for (var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1);
+          }
+
+          pushBits(4, 4); // byte mode
+          pushBits(bytes.length, ver >= 10 ? 16 : 8);
+          for (var k = 0; k < bytes.length; k++) pushBits(bytes[k], 8);
+
+          var maxBits = spec.data * 8;
+          for (var t = 0; t < 4 && bits.length < maxBits; t++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          var cw = [];
+          for (var p = 0; p < bits.length; p += 8) {
+            var byte = 0;
+            for (var q = 0; q < 8; q++) byte = (byte << 1) | bits[p + q];
+            cw.push(byte);
+          }
+          var pads = [0xEC, 0x11], pi = 0;
+          while (cw.length < spec.data) {
+            cw.push(pads[pi % 2]);
+            pi++;
+          }
+
+          var dataBlocks = [], ecBlocks = [], offset = 0, maxBlk = 0;
+          for (var bi = 0; bi < spec.blocks.length; bi++) {
+            var sz = spec.blocks[bi];
+            var db = cw.slice(offset, offset + sz);
+            offset += sz;
+            dataBlocks.push(db);
+            ecBlocks.push(rsEncode(db, spec.ec));
+            if (sz > maxBlk) maxBlk = sz;
+          }
+
+          var full = [];
+          for (var cIdx = 0; cIdx < maxBlk; cIdx++) {
+            for (var dIdx = 0; dIdx < dataBlocks.length; dIdx++) {
+              if (cIdx < dataBlocks[dIdx].length) full.push(dataBlocks[dIdx][cIdx]);
+            }
+          }
+          for (var eIdx = 0; eIdx < spec.ec; eIdx++) {
+            for (var ebIdx = 0; ebIdx < ecBlocks.length; ebIdx++) {
+              full.push(ecBlocks[ebIdx][eIdx]);
+            }
+          }
+
+          return { version: ver, size: 17 + ver * 4, codewords: full, align: spec.align, byteLen: bytes.length };
+        }
+
+        function computeFormatBits(mask) {
+          var data = (1 << 3) | mask; // EC-L = 01
+          var d = data << 10;
+          var poly = 0x537;
+          for (var i = 14; i >= 10; i--) {
+            if ((d >> i) & 1) d ^= (poly << (i - 10));
+          }
+          return ((data << 10) | d) ^ 0x5412;
+        }
+
+        function computeVersionBits(ver) {
+          var d = ver << 12;
+          var poly = 0x1F25;
+          for (var i = 17; i >= 12; i--) {
+            if ((d >> i) & 1) d ^= (poly << (i - 12));
+          }
+          return (ver << 12) | d;
+        }
+
+        function maskFn(mask, r, c) {
+          if (mask === 0) return ((r + c) % 2) === 0;
+          if (mask === 1) return (r % 2) === 0;
+          if (mask === 2) return (c % 3) === 0;
+          if (mask === 3) return ((r + c) % 3) === 0;
+          if (mask === 4) return ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0;
+          if (mask === 5) return (((r * c) % 2) + ((r * c) % 3)) === 0;
+          if (mask === 6) return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+          return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+        }
+
+        function calcPenalty(mat, n) {
+          var pen = 0;
+          for (var r = 0; r < n; r++) {
+            var run = 1;
+            for (var c = 1; c < n; c++) {
+              if (mat[r][c] === mat[r][c - 1]) run++;
+              else { if (run >= 5) pen += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) pen += 3 + (run - 5);
+          }
+          for (var c2 = 0; c2 < n; c2++) {
+            var run2 = 1;
+            for (var r2 = 1; r2 < n; r2++) {
+              if (mat[r2][c2] === mat[r2 - 1][c2]) run2++;
+              else { if (run2 >= 5) pen += 3 + (run2 - 5); run2 = 1; }
+            }
+            if (run2 >= 5) pen += 3 + (run2 - 5);
+          }
+          for (var r3 = 0; r3 < n - 1; r3++) {
+            for (var c3 = 0; c3 < n - 1; c3++) {
+              var v = mat[r3][c3];
+              if (v === mat[r3][c3 + 1] && v === mat[r3 + 1][c3] && v === mat[r3 + 1][c3 + 1]) pen += 3;
+            }
+          }
+          return pen;
+        }
+
+        function drawOnCanvas(canvas, text) {
+          var enc = encodeBytes(text);
+          if (!enc) return { ok: false, version: 0 };
+          var n = enc.size;
+          var base = [], fixed = [];
+          for (var r = 0; r < n; r++) {
+            base.push(new Array(n));
+            fixed.push(new Array(n));
+            for (var c = 0; c < n; c++) { base[r][c] = 0; fixed[r][c] = false; }
+          }
+          function setF(r, c, v) {
+            if (r >= 0 && r < n && c >= 0 && c < n) {
+              base[r][c] = v ? 1 : 0;
+              fixed[r][c] = true;
+            }
+          }
+          function drawFinder(sr, sc) {
+            for (var dr = -1; dr <= 7; dr++) {
+              for (var dc = -1; dc <= 7; dc++) {
+                var rr = sr + dr, cc = sc + dc;
+                if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+                var inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                var dark = inOuter && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                setF(rr, cc, dark);
+              }
+            }
+          }
+          drawFinder(0, 0);
+          drawFinder(0, n - 7);
+          drawFinder(n - 7, 0);
+
+          for (var i = 8; i < n - 8; i++) {
+            setF(6, i, i % 2 === 0);
+            setF(i, 6, i % 2 === 0);
+          }
+          setF(n - 8, 8, 1);
+
+          var al = enc.align;
+          for (var ai = 0; ai < al.length; ai++) {
+            for (var aj = 0; aj < al.length; aj++) {
+              var ar = al[ai], ac = al[aj];
+              if (fixed[ar][ac]) continue;
+              for (var dr2 = -2; dr2 <= 2; dr2++) {
+                for (var dc2 = -2; dc2 <= 2; dc2++) {
+                  var d2 = Math.abs(dr2) === 2 || Math.abs(dc2) === 2 || (dr2 === 0 && dc2 === 0);
+                  setF(ar + dr2, ac + dc2, d2);
+                }
+              }
+            }
+          }
+
+          /* Резервируем поля format info */
+          for (var fi = 0; fi < 9; fi++) {
+            if (!fixed[8][fi]) fixed[8][fi] = true;
+            if (!fixed[fi][8]) fixed[fi][8] = true;
+          }
+          for (var fj = 0; fj < 8; fj++) {
+            fixed[8][n - 1 - fj] = true;
+            fixed[n - 1 - fj][8] = true;
+          }
+
+          /* Версия 7..10: записываем 18-битный блок Version Info */
+          if (enc.version >= 7) {
+            var vBits = computeVersionBits(enc.version);
+            for (var vi = 0; vi < 18; vi++) {
+              var bit = (vBits >> vi) & 1;
+              var vr = Math.floor(vi / 3);
+              var vc = n - 11 + (vi % 3);
+              setF(vr, vc, bit);
+              setF(vc, vr, bit);
+            }
+          }
+
+          /* Расстановка бит данных змейкой */
+          var bits = [];
+          for (var wi = 0; wi < enc.codewords.length; wi++) {
+            for (var bi = 7; bi >= 0; bi--) bits.push((enc.codewords[wi] >> bi) & 1);
+          }
+          var bIdx = 0, up = true;
+          for (var col = n - 1; col >= 1; col -= 2) {
+            if (col === 6) col--;
+            for (var step = 0; step < n; step++) {
+              var row = up ? (n - 1 - step) : step;
+              for (var dx = 0; dx < 2; dx++) {
+                var cc2 = col - dx;
+                if (!fixed[row][cc2]) {
+                  base[row][cc2] = bIdx < bits.length ? bits[bIdx++] : 0;
+                }
+              }
+            }
+            up = !up;
+          }
+
+          /* Выбираем лучшую маску 0..7 */
+          var bestMat = null, bestPen = 1e9;
+          for (var m = 0; m < 8; m++) {
+            var mat = [];
+            for (var mr = 0; mr < n; mr++) {
+              var line = base[mr].slice();
+              for (var mc = 0; mc < n; mc++) {
+                if (!fixed[mr][mc] && maskFn(m, mr, mc)) line[mc] ^= 1;
+              }
+              mat.push(line);
+            }
+            var fmt = computeFormatBits(m);
+            var hCols = [0, 1, 2, 3, 4, 5, 7, 8];
+            for (var k = 0; k < 8; k++) mat[8][hCols[k]] = (fmt >> (14 - k)) & 1;
+            var vRows = [7, 5, 4, 3, 2, 1, 0];
+            for (var k2 = 0; k2 < 7; k2++) mat[vRows[k2]][8] = (fmt >> (6 - k2)) & 1;
+            for (var k4 = 0; k4 < 7; k4++) mat[n - 1 - k4][8] = (fmt >> (14 - k4)) & 1;
+            for (var k3 = 0; k3 < 8; k3++) mat[8][n - 8 + k3] = (fmt >> (7 - k3)) & 1;
+
+            var pen = calcPenalty(mat, n);
+            if (pen < bestPen) {
+              bestPen = pen;
+              bestMat = mat;
+            }
+          }
+
+          /* Рисуем целыми чёткими пикселями с белой рамкой (quiet zone = 4) */
+          var quiet = 4;
+          var totalMods = n + quiet * 2;
+          var cell = Math.max(4, Math.floor(240 / totalMods));
+          var pxSize = totalMods * cell;
+          canvas.width = pxSize;
+          canvas.height = pxSize;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pxSize, pxSize);
+          ctx.fillStyle = '#000000';
+          for (var rr2 = 0; rr2 < n; rr2++) {
+            for (var cc3 = 0; cc3 < n; cc3++) {
+              if (bestMat[rr2][cc3]) {
+                ctx.fillRect((cc3 + quiet) * cell, (rr2 + quiet) * cell, cell, cell);
+              }
+            }
+          }
+          return { ok: true, version: enc.version };
+        }
+
+        return { drawOnCanvas: drawOnCanvas };
+      })();
+
+      /* =====================================================================
+       * АДРЕС ДЛЯ QR И СВЯЗЬ (BROADCASTCHANNEL + ОПЦИОНАЛЬНЫЙ WEBRTC/PEERJS)
+       * ===================================================================== */
+      function detectDefaultBaseUrl() {
+        try {
+          var loc = window.location;
+          var clean = String(loc.origin || '') + String(loc.pathname || '');
+          var host = String(loc.hostname || '');
+          var badProto = (loc.protocol !== 'http:' && loc.protocol !== 'https:');
+          var badHost = /googleusercontent|usercontent|gstatic|sandbox|codepen|stackblitz|localhost|127\.0\.0\.1/.test(host);
+          if (!badProto && !badHost && clean.length > 0 && clean.length <= 85) {
+            return clean;
+          }
+        } catch (e) {}
+        return DEFAULT_BASE_URL;
+      }
+
+      function getJoinUrl() {
+        var base = state.baseUrl || detectDefaultBaseUrl();
+        var sep = base.indexOf('?') === -1 ? '?join=' : '&join=';
+        return base + sep + state.roomCode;
+      }
+
+      var bc = null;
+      var peer = null;
+      var peerConns = [];
+      var hostConn = null;
+
+      function initBroadcast() {
+        try {
+          if (bc) bc.close();
+          if (typeof BroadcastChannel !== 'undefined') {
+            bc = new BroadcastChannel('kadry_mitr_' + state.roomCode);
+            bc.onmessage = function (ev) {
+              if (ev && ev.data) {
+                if (state.isRemoteMode) handleHostMessage(ev.data);
+                else handleGuestMessage(ev.data, null);
+              }
+            };
+          }
+        } catch (e) {}
+      }
+
+      function buildSafeSnapshot() {
+        var yearRange = getYearBounds();
+        var snap = {
+          type: 'state',
+          phase: state.game.phase,
+          round: state.game.round,
+          totalRounds: state.game.totalRounds,
+          roundType: state.game.roundType,
+          frames: state.game.items.map(function (it) { return it.frame; }),
+          correctOrderIds: state.game.phase === 'reveal' ? state.game.correctOrderIds : [],
+          diffLabel: state.game.phase === 'reveal' ? state.game.diffLabel : '',
+          yearMin: yearRange.min,
+          yearMax: yearRange.max,
+          timeLeft: state.game.timeLeft,
+          players: state.players.map(function (p) {
+            return { id: p.id, name: p.name, score: p.score, streak: p.streak, answered: !!state.game.answers[p.id] };
+          }),
+          roundResults: state.game.phase === 'reveal' ? state.game.roundResults : {}
+        };
+        return snap;
+      }
+
+      function broadcastHostState() {
+        if (state.isRemoteMode) return;
+        var snap = buildSafeSnapshot();
+        try { if (bc) bc.postMessage(snap); } catch (e) {}
+        for (var i = 0; i < peerConns.length; i++) {
+          try { if (peerConns[i] && peerConns[i].open) peerConns[i].send(snap); } catch (e) {}
+        }
+      }
+
+      function sendGuestMsg(msg) {
+        try { if (bc) bc.postMessage(msg); } catch (e) {}
+        try { if (hostConn && hostConn.open) hostConn.send(msg); } catch (e) {}
+      }
+
+      function handleGuestMessage(msg, conn) {
+        if (!msg || !msg.type) return;
+        if (msg.type === 'join' && msg.playerId && msg.name) {
+          var found = false;
+          for (var i = 0; i < state.players.length; i++) {
+            if (state.players[i].id === msg.playerId) {
+              state.players[i].name = String(msg.name).slice(0, 20);
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            state.players.push({
+              id: msg.playerId,
+              name: String(msg.name).slice(0, 20),
+              score: 0, streak: 0, isBot: false, isRemote: true, perfectOrders: 0, closeHits: 0
+            });
+            showToast('Подключился: ' + msg.name, 'ok');
+          }
+          renderPlayersList();
+          updateHubStats();
+          if (conn && conn.open) {
+            try { conn.send(buildSafeSnapshot()); } catch (e) {}
+          }
+          broadcastHostState();
+        } else if (msg.type === 'answer' && msg.playerId && state.game.phase === 'playing') {
+          state.game.answers[msg.playerId] = msg.answer;
+          broadcastHostState();
+          renderGameStage();
+          checkAllAnswered();
+        } else if (msg.type === 'ping') {
+          broadcastHostState();
+        }
+      }
+
+      function handleHostMessage(msg) {
+        if (!msg || msg.type !== 'state') return;
+        var prevRound = state.remote.gameSnap ? state.remote.gameSnap.round : -1;
+        state.remote.gameSnap = msg;
+        state.remote.connected = true;
+        state.remote.statusText = 'В сети • Комната ' + state.roomCode;
+        if (msg.round !== prevRound && msg.phase === 'playing') {
+          state.remote.draftOrder = msg.frames.map(function (f) { return f.id; });
+          state.remote.selectedIdx = -1;
+          state.remote.pickedFrame = null;
+          state.remote.yearVal = Math.round((msg.yearMin + msg.yearMax) / 2);
+          state.remote.submittedRound = -1;
+        }
+        renderRemoteView();
+      }
+
+      function setWebRtcStatus(html) {
+        var el = byId('webrtc-status');
+        if (el) el.innerHTML = html;
+      }
+
+      function loadScriptWithFallback(urls, idx, onOk, onErr) {
+        if (idx >= urls.length) { onErr(); return; }
+        var done = false;
+        var sc = document.createElement('script');
+        sc.src = urls[idx];
+        sc.async = true;
+        var tm = setTimeout(function () {
+          if (done) return;
+          done = true;
+          try { sc.remove(); } catch (e) {}
+          loadScriptWithFallback(urls, idx + 1, onOk, onErr);
+        }, 5500);
+        sc.onload = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(tm);
+          onOk();
+        };
+        sc.onerror = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(tm);
+          loadScriptWithFallback(urls, idx + 1, onOk, onErr);
+        };
+        document.head.appendChild(sc);
+      }
+
+      function loadPeerJsAndStart(isGuest) {
+        if (!isGuest) setWebRtcStatus('Загрузка PeerJS для удалённых телефонов…');
+        else { state.remote.statusText = 'Подключение к телевизору…'; renderRemoteView(); }
+
+        function boot() {
+          try {
+            if (typeof window.Peer === 'undefined') throw new Error('Peer unavailable');
+            if (!isGuest) {
+              if (peer) { try { peer.destroy(); } catch (e) {} }
+              peerConns = [];
+              peer = new window.Peer('kadry-mitr-' + state.roomCode);
+              peer.on('open', function () {
+                setWebRtcStatus('<span style="color:var(--emerald-light); font-weight:800;">● Онлайн-пульты активны!</span> Сканируйте QR камерой смартфона (фото не покидают ПК).');
+                showToast('Удалённые телефоны включены', 'ok');
+              });
+              peer.on('connection', function (conn) {
+                peerConns.push(conn);
+                conn.on('data', function (data) { handleGuestMessage(data, conn); });
+                conn.on('open', function () {
+                  try { conn.send(buildSafeSnapshot()); } catch (e) {}
+                });
+              });
+              peer.on('error', function (err) {
+                setWebRtcStatus('Не удалось подключить WebRTC (' + esc(err && err.type ? err.type : 'ошибка сети') + '). Работает локальный BroadcastChannel.');
+              });
+            } else {
+              if (peer) { try { peer.destroy(); } catch (e) {} }
+              peer = new window.Peer();
+              peer.on('open', function () {
+                hostConn = peer.connect('kadry-mitr-' + state.roomCode, { reliable: true });
+                hostConn.on('open', function () {
+                  state.remote.connected = true;
+                  state.remote.statusText = 'Подключено к комнате ' + state.roomCode;
+                  if (state.remote.name && state.remote.playerId) {
+                    sendGuestMsg({ type: 'join', playerId: state.remote.playerId, name: state.remote.name });
+                  }
+                  renderRemoteView();
+                });
+                hostConn.on('data', function (data) { handleHostMessage(data); });
+                hostConn.on('close', function () {
+                  state.remote.connected = false;
+                  state.remote.statusText = 'Связь с ТВ прервалась';
+                  renderRemoteView();
+                });
+              });
+              peer.on('error', function () {
+                state.remote.statusText = 'Нет прямой связи с ТВ (проверьте код или откройте в одной сети).';
+                renderRemoteView();
+              });
+            }
+          } catch (e) {
+            if (!isGuest) setWebRtcStatus('WebRTC недоступен офлайн — используйте эмулятор или две вкладки.');
+            else { state.remote.statusText = 'Ожидание сигнала ТВ (локальный канал)…'; renderRemoteView(); }
+          }
+        }
+
+        if (typeof window.Peer !== 'undefined') { boot(); return; }
+        loadScriptWithFallback(
+          ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'],
+          0,
+          boot,
+          function () {
+            if (!isGuest) setWebRtcStatus('Сеть блокирует CDN PeerJS — работает локальный режим и эмулятор телефона.');
+            else { state.remote.statusText = 'Не удалось загрузить модуль связи — работает локальный канал.'; renderRemoteView(); }
+          }
+        );
+      }
+
+      /* =====================================================================
+       * СТАТИСТИКА, ПОДБОР БЛИЗКИХ ПАР И ЧЕТВЁРОК
+       * ===================================================================== */
+      function getReadyPhotos() {
+        return state.photos.filter(function (p) {
+          return !p.excluded && p.dateObj && p.dateObj.precision !== 'none' && p.dateObj.year;
+        });
+      }
+
+      function getYearBounds() {
+        var ready = getReadyPhotos();
+        var min = 2012, max = new Date().getFullYear();
+        if (ready.length > 0) {
+          min = ready[0].dateObj.year;
+          max = ready[0].dateObj.year;
+          for (var i = 1; i < ready.length; i++) {
+            var y = ready[i].dateObj.year;
+            if (y < min) min = y;
+            if (y > max) max = y;
+          }
+        }
+        return { min: Math.min(min, max - 2), max: Math.max(max, min + 2) };
+      }
+
+      function countClosePairs(maxDays) {
+        var ready = getReadyPhotos();
+        var limit = maxDays * 86400000;
+        var cnt = 0;
+        for (var i = 0; i < ready.length; i++) {
+          for (var j = i + 1; j < ready.length; j++) {
+            if (compareDates(ready[i], ready[j]) !== 0 && absDiffMs(ready[i], ready[j]) <= limit) cnt++;
+          }
+        }
+        return cnt;
+      }
+
+      function updateHubStats() {
+        var ready = getReadyPhotos();
+        var sPhotos = byId('hub-stat-photos');
+        var sClose = byId('hub-stat-close');
+        var sPlayers = byId('hub-stat-players');
+        if (sPhotos) sPhotos.textContent = String(ready.length);
+        if (sClose) sClose.textContent = String(countClosePairs(90));
+        if (sPlayers) sPlayers.textContent = String(state.players.length);
+      }
+
+      function pairKey(idA, idB) {
+        return idA < idB ? (idA + '|' + idB) : (idB + '|' + idA);
+      }
+
+      function pickPair(pool, closeness) {
+        var cands = [];
+        for (var i = 0; i < pool.length; i++) {
+          for (var j = i + 1; j < pool.length; j++) {
+            if (compareDates(pool[i], pool[j]) === 0) continue;
+            var key = pairKey(pool[i].id, pool[j].id);
+            if (state.game.usedPairKeys[key]) continue;
+            cands.push({ a: pool[i], b: pool[j], diff: absDiffMs(pool[i], pool[j]), key: key });
+          }
+        }
+        if (cands.length === 0) {
+          state.game.usedPairKeys = {};
+          for (var i2 = 0; i2 < pool.length; i2++) {
+            for (var j2 = i2 + 1; j2 < pool.length; j2++) {
+              if (compareDates(pool[i2], pool[j2]) === 0) continue;
+              cands.push({ a: pool[i2], b: pool[j2], diff: absDiffMs(pool[i2], pool[j2]), key: pairKey(pool[i2].id, pool[j2].id) });
+            }
+          }
+        }
+        if (cands.length === 0) return null;
+
+        cands.sort(function (x, y) { return x.diff - y.diff; });
+        var pick;
+        if (closeness === 'extreme') {
+          var top = Math.min(3, cands.length);
+          pick = cands[Math.floor(Math.random() * top)];
+        } else if (closeness === 'wide') {
+          var start = Math.floor(cands.length * 0.55);
+          pick = cands[start + Math.floor(Math.random() * (cands.length - start))];
+        } else {
+          var half = Math.max(1, Math.min(cands.length, Math.ceil(cands.length * 0.45)));
+          pick = cands[Math.floor(Math.random() * half)];
+        }
+        state.game.usedPairKeys[pick.key] = true;
+        return pick;
+      }
+
+      function allDistinctDates(arr) {
+        for (var i = 0; i < arr.length; i++) {
+          for (var j = i + 1; j < arr.length; j++) {
+            if (compareDates(arr[i], arr[j]) === 0) return false;
+          }
+        }
+        return true;
+      }
+
+      function pickQuad(pool, closeness) {
+        if (pool.length < 4) return null;
+        var sorted = pool.slice().sort(compareDates);
+        if (closeness === 'extreme') {
+          for (var attempt = 0; attempt < 30; attempt++) {
+            var st = Math.floor(Math.random() * Math.max(1, sorted.length - 3));
+            var win = sorted.slice(st, st + 4);
+            if (win.length === 4 && allDistinctDates(win)) return win;
+          }
+        }
+        for (var t = 0; t < 80; t++) {
+          var copy = pool.slice().sort(function () { return Math.random() - 0.5; });
+          var picked = [];
+          for (var k = 0; k < copy.length && picked.length < 4; k++) {
+            var ok = true;
+            for (var m = 0; m < picked.length; m++) {
+              if (compareDates(copy[k], picked[m]) === 0) { ok = false; break; }
+            }
+            if (ok) picked.push(copy[k]);
+          }
+          if (picked.length === 4) return picked;
+        }
+        return null;
+      }
+
+      /* =====================================================================
+       * ЗАПУСК ИГРЫ, РАУНДЫ, НАЧИСЛЕНИЕ ОЧКОВ И ПОДИУМ
+       * ===================================================================== */
+      function clearGameTimers() {
+        if (state.game.timerHandle) { clearInterval(state.game.timerHandle); state.game.timerHandle = null; }
+        if (state.game.teaHandle) { clearInterval(state.game.teaHandle); state.game.teaHandle = null; }
+      }
+
+      function ensurePlayersReady() {
+        if (!state.players.length) {
+          state.players.push({ id: 'loc_1', name: 'Игрок 1', score: 0, streak: 0, isBot: false, isRemote: false, perfectOrders: 0, closeHits: 0 });
+        }
+        var exists = false;
+        for (var i = 0; i < state.players.length; i++) {
+          if (state.players[i].id === state.simPlayerId) { exists = true; break; }
+        }
+        if (!exists) state.simPlayerId = state.players[0].id;
+      }
+
+      function startGame() {
+        try {
+          sfxClick();
+          var pool = getReadyPhotos();
+          if (pool.length < 2) {
+            showToast('Нужно хотя бы 2 фото с датами — нажмите «Перезагрузить демо-набор».', 'err');
+            return;
+          }
+          clearGameTimers();
+          ensurePlayersReady();
+
+          for (var i = 0; i < state.players.length; i++) {
+            state.players[i].score = 0;
+            state.players[i].streak = 0;
+            state.players[i].perfectOrders = 0;
+            state.players[i].closeHits = 0;
+          }
+
+          state.game.usedPhotoIds = {};
+          state.game.usedPairKeys = {};
+          state.game.round = 0;
+          state.game.totalRounds = parseInt(byId('cfg-rounds').value, 10) || 6;
+          state.settings.closeness = byId('cfg-closeness').value || 'smart';
+          state.settings.timer = parseInt(byId('cfg-timer').value, 10) || 0;
+          state.settings.control = byId('cfg-control').value || 'sim';
+          state.settings.mixYear = byId('cfg-mix-year').checked;
+
+          if (state.settings.mode === 'tea') {
+            state.game.phase = 'tea';
+            state.game.teaIndex = 0;
+            state.game.teaPlaying = true;
+            state.showSim = false;
+            switchView('play');
+            startTeaLoop();
+            return;
+          }
+
+          state.showSim = (state.settings.control === 'sim');
+          byId('sim-panel').classList.toggle('hidden', !state.showSim);
+          byId('game-layout').classList.toggle('with-sim', state.showSim);
+
+          nextRound();
+          switchView('play');
+        } catch (err) {
+          showToast('Ошибка запуска игры: ' + String(err && err.message ? err.message : err), 'err');
+        }
+      }
+
+      function pickRoundType(roundNum) {
+        if (state.settings.mode !== 'mix') return state.settings.mode;
+        var seq = state.settings.mixYear ? ['order4', 'earlier', 'year'] : ['order4', 'earlier'];
+        return seq[(roundNum - 1) % seq.length];
+      }
+
+      function nextRound() {
+        clearGameTimers();
+        state.game.round += 1;
+        if (state.game.round > state.game.totalRounds) {
+          finishGame();
+          return;
+        }
+
+        var pool = getReadyPhotos();
+        var rType = pickRoundType(state.game.round);
+        state.game.roundType = rType;
+        state.game.phase = 'playing';
+        state.game.answers = {};
+        state.game.roundResults = {};
+
+        if (rType === 'order4') {
+          var q = pickQuad(pool, state.settings.closeness);
+          if (!q) {
+            rType = 'earlier';
+            state.game.roundType = 'earlier';
+          } else {
+            var sortedQ = q.slice().sort(compareDates);
+            var shuffledQ = q.slice().sort(function () { return Math.random() - 0.5; });
+            var shuffledFrames = FRAMES.slice().sort(function () { return Math.random() - 0.5; });
+            state.game.items = shuffledQ.map(function (ph, i) { return { photo: ph, frame: shuffledFrames[i] }; });
+            state.game.correctOrderIds = sortedQ.map(function (ph) {
+              for (var k = 0; k < state.game.items.length; k++) {
+                if (state.game.items[k].photo.id === ph.id) return state.game.items[k].frame.id;
+              }
+              return FRAMES[0].id;
+            });
+            state.game.diffMs = absDiffMs(sortedQ[0], sortedQ[3]);
+            state.game.diffLabel = formatDiffHuman(state.game.diffMs);
+          }
+        }
+        if (rType === 'earlier') {
+          var pr = pickPair(pool, state.settings.closeness);
+          if (!pr) {
+            rType = 'year';
+            state.game.roundType = 'year';
+          } else {
+            var flip = Math.random() < 0.5;
+            var arr = flip ? [pr.b, pr.a] : [pr.a, pr.b];
+            var frs = FRAMES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+            state.game.items = [
+              { photo: arr[0], frame: frs[0] },
+              { photo: arr[1], frame: frs[1] }
+            ];
+            var earlierPhoto = compareDates(arr[0], arr[1]) < 0 ? arr[0] : arr[1];
+            state.game.correctOrderIds = [state.game.items[0].photo.id === earlierPhoto.id ? frs[0].id : frs[1].id];
+            state.game.diffMs = pr.diff;
+            state.game.diffLabel = formatDiffHuman(pr.diff);
+          }
+        }
+        if (rType === 'year') {
+          var avail = pool.filter(function (ph) { return !state.game.usedPhotoIds[ph.id]; });
+          if (!avail.length) { state.game.usedPhotoIds = {}; avail = pool; }
+          var p = avail[Math.floor(Math.random() * avail.length)];
+          state.game.usedPhotoIds[p.id] = true;
+          state.game.items = [{ photo: p, frame: FRAMES[3] }];
+          state.game.correctOrderIds = [String(p.dateObj.year)];
+          state.game.diffMs = 0;
+          state.game.diffLabel = '';
+        }
+
+        /* Инициализация черновика симулятора телефона */
+        var yb = getYearBounds();
+        state.simDraft.order = state.game.items.map(function (it) { return it.frame.id; });
+        state.simDraft.selectedIdx = -1;
+        state.simDraft.pickedFrame = null;
+        state.simDraft.yearVal = Math.round((yb.min + yb.max) / 2);
+
+        /* Виртуальные боты отвечают автоматически */
+        for (var i = 0; i < state.players.length; i++) {
+          var pl = state.players[i];
+          if (pl.isBot) state.game.answers[pl.id] = makeBotAnswer();
+        }
+
+        /* Таймер */
+        state.game.timeLeft = state.settings.timer;
+        if (state.settings.timer > 0) {
+          state.game.timerHandle = setInterval(function () {
+            if (state.game.phase !== 'playing') return;
+            state.game.timeLeft -= 1;
+            var tEl = byId('tv-timer-pill');
+            if (tEl) tEl.textContent = '⏱ ' + state.game.timeLeft + ' с';
+            if (state.game.timeLeft <= 0) {
+              revealRound();
+            }
+          }, 1000);
+        }
+
+        broadcastHostState();
+        renderGameStage();
+        renderSimPhone();
+      }
+
+      function makeBotAnswer() {
+        var rType = state.game.roundType;
+        if (rType === 'order4') {
+          var arr = state.game.correctOrderIds.slice();
+          if (Math.random() > 0.35) {
+            var a = Math.floor(Math.random() * arr.length);
+            var b = Math.floor(Math.random() * arr.length);
+            var tmp = arr[a]; arr[a] = arr[b]; arr[b] = tmp;
+          }
+          return { order: arr };
+        }
+        if (rType === 'earlier') {
+          var ok = Math.random() > 0.32;
+          var ids = state.game.items.map(function (it) { return it.frame.id; });
+          var right = state.game.correctOrderIds[0];
+          var pick = ok ? right : (ids[0] === right ? ids[1] : ids[0]);
+          return { frameId: pick };
+        }
+        var trueY = parseInt(state.game.correctOrderIds[0], 10);
+        var shift = Math.round((Math.random() - 0.5) * 4);
+        return { year: trueY + shift };
+      }
+
+      function checkAllAnswered() {
+        if (state.game.phase !== 'playing') return;
+        for (var i = 0; i < state.players.length; i++) {
+          if (!state.game.answers[state.players[i].id]) return;
+        }
+        setTimeout(function () {
+          if (state.game.phase === 'playing') revealRound();
+        }, 380);
+      }
+
+      function revealRound() {
+        clearGameTimers();
+        if (state.game.phase !== 'playing') return;
+        state.game.phase = 'reveal';
+
+        var rType = state.game.roundType;
+        var anyGood = false;
+
+        for (var i = 0; i < state.players.length; i++) {
+          var pl = state.players[i];
+          var ans = state.game.answers[pl.id];
+          var gained = 0, exact = 0, note = 'Не успел ответить';
+
+          if (ans) {
+            if (rType === 'order4' && ans.order) {
+              for (var k = 0; k < state.game.correctOrderIds.length; k++) {
+                if (ans.order[k] === state.game.correctOrderIds[k]) exact++;
+              }
+              gained = exact * 100;
+              if (exact === state.game.correctOrderIds.length) {
+                gained += 200;
+                pl.streak += 1;
+                pl.perfectOrders += 1;
+                if (pl.streak > 1) gained += Math.min(200, (pl.streak - 1) * 50);
+                note = 'Идеально! ' + exact + '/4 (+бонус!)';
+                anyGood = true;
+              } else if (exact >= 2) {
+                pl.streak = 0;
+                note = 'Верных мест: ' + exact + '/4';
+                anyGood = true;
+              } else {
+                pl.streak = 0;
+                note = 'Верных мест: ' + exact + '/4';
+              }
+            } else if (rType === 'earlier' && ans.frameId) {
+              if (ans.frameId === state.game.correctOrderIds[0]) {
+                var bonus = state.game.diffMs < 30 * 86400000 ? 100 : (state.game.diffMs < 180 * 86400000 ? 50 : 0);
+                pl.streak += 1;
+                if (bonus > 0) pl.closeHits += 1;
+                gained = 250 + bonus + Math.min(150, (pl.streak - 1) * 40);
+                note = 'Верно!' + (bonus ? ' (близкая пара!)' : '');
+                anyGood = true;
+              } else {
+                pl.streak = 0;
+                note = 'Увы, раньше было другое фото';
+              }
+            } else if (rType === 'year' && typeof ans.year === 'number') {
+              var trueY = parseInt(state.game.correctOrderIds[0], 10);
+              var err = Math.abs(ans.year - trueY);
+              if (err === 0) {
+                pl.streak += 1;
+                gained = 400 + Math.min(150, (pl.streak - 1) * 50);
+                note = 'Точно в яблочко! (' + ans.year + ')';
+                anyGood = true;
+              } else if (err === 1) {
+                pl.streak = 0; gained = 250; note = 'Почти! ' + ans.year + ' (±1 год)'; anyGood = true;
+              } else if (err === 2) {
+                pl.streak = 0; gained = 150; note = ans.year + ' (±2 года)';
+              } else if (err <= 4) {
+                pl.streak = 0; gained = 70; note = ans.year + ' (±' + err + ' г.)';
+              } else {
+                pl.streak = 0; note = ans.year + ' (мимо на ' + err + ' г.)';
+              }
+            }
+          } else {
+            pl.streak = 0;
+          }
+
+          pl.score += gained;
+          state.game.roundResults[pl.id] = { gained: gained, note: note, ans: ans };
+        }
+
+        if (anyGood) sfxGood(); else sfxBad();
+        broadcastHostState();
+        renderGameStage();
+        renderSimPhone();
+      }
+
+      function finishGame() {
+        clearGameTimers();
+        state.game.phase = 'podium';
+        sfxFanfare();
+        launchConfetti();
+        broadcastHostState();
+        renderGameStage();
+        renderSimPhone();
+      }
+
+      function startTeaLoop() {
+        clearGameTimers();
+        state.game.teaHandle = setInterval(function () {
+          if (state.game.phase === 'tea' && state.game.teaPlaying) {
+            var pool = getReadyPhotos();
+            if (pool.length > 0) {
+              state.game.teaIndex = (state.game.teaIndex + 1) % pool.length;
+              renderGameStage();
+            }
+          }
+        }, 6500);
+      }
+
+      /* =====================================================================
+       * ОТРИСОВКА ИГРОВОГО ЭКРАНА НА ТВ
+       * ===================================================================== */
+      function renderGameStage() {
+        var stage = byId('tv-stage');
+        if (!stage) return;
+
+        if (state.game.phase === 'idle') {
+          stage.innerHTML =
+            '<div style="text-align:center; padding:80px 16px;">' +
+            '<h2 style="margin:0 0 10px; font-size:28px; font-weight:900;">Игра ещё не запущена</h2>' +
+            '<p style="color:var(--text-soft); margin:0 0 20px;">Выберите режим на главной вкладке и нажмите «Начать игру».</p>' +
+            '<button type="button" class="btn btn-amber btn-lg" id="btn-stage-go-hub">Выбрать режим</button>' +
+            '</div>';
+          var gh = byId('btn-stage-go-hub');
+          if (gh) gh.addEventListener('click', function () { switchView('hub'); });
+          renderSimPhone();
+          return;
+        }
+
+        if (state.game.phase === 'tea') {
+          var pool = getReadyPhotos().slice().sort(compareDates);
+          if (!pool.length) {
+            stage.innerHTML = '<div style="text-align:center; padding:60px;">Нет фото с датами.</div>';
+            return;
+          }
+          var ph = pool[state.game.teaIndex % pool.length];
+          stage.innerHTML =
+            '<div class="tv-topbar">' +
+              '<div style="font-weight:800; color:var(--amber-light);">Режим под чай • ' + ((state.game.teaIndex % pool.length) + 1) + ' / ' + pool.length + '</div>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-sm" id="tea-prev">←</button>' +
+                '<button type="button" class="btn btn-sm" id="tea-toggle">' + (state.game.teaPlaying ? 'Пауза' : 'Пуск') + '</button>' +
+                '<button type="button" class="btn btn-sm" id="tea-next">→</button>' +
+                '<button type="button" class="btn btn-sm" id="tv-fs-btn">На весь экран</button>' +
+                '<button type="button" class="btn btn-sm" id="tv-back-hub">В меню</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="tea-img-box"><img src="' + esc(ph.url) + '" alt="Воспоминание"></div>' +
+            '<div style="text-align:center; margin-top:14px;">' +
+              '<div style="font-size:26px; font-weight:900; color:var(--amber-light);">' + esc(formatPhotoDate(ph)) + '</div>' +
+              '<div style="font-size:18px; color:var(--text-soft); margin-top:4px;">' + esc(ph.caption || 'Тёплое воспоминание') + '</div>' +
+            '</div>';
+          byId('tea-prev').addEventListener('click', function () { state.game.teaIndex = (state.game.teaIndex - 1 + pool.length) % pool.length; renderGameStage(); });
+          byId('tea-next').addEventListener('click', function () { state.game.teaIndex = (state.game.teaIndex + 1) % pool.length; renderGameStage(); });
+          byId('tea-toggle').addEventListener('click', function () { state.game.teaPlaying = !state.game.teaPlaying; renderGameStage(); });
+          byId('tv-fs-btn').addEventListener('click', toggleFullscreen);
+          byId('tv-back-hub').addEventListener('click', function () { clearGameTimers(); state.game.phase = 'idle'; switchView('hub'); });
+          return;
+        }
+
+        if (state.game.phase === 'podium') {
+          var ranked = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+          var top3 = [ranked[1] || null, ranked[0] || null, ranked[2] || null];
+          var places = [2, 1, 3];
+          var medals = ['🥈 2 место', '👑 Победитель!', '🥉 3 место'];
+          var podHtml = '<div class="podium-grid">';
+          for (var pi = 0; pi < 3; pi++) {
+            var p = top3[pi];
+            if (!p) { podHtml += '<div></div>'; continue; }
+            podHtml += '<div class="podium-col place-' + places[pi] + '">' +
+              '<div style="font-size:18px; font-weight:900; margin-bottom:6px;">' + medals[pi] + '</div>' +
+              '<div style="font-size:24px; font-weight:900;">' + esc(p.name) + '</div>' +
+              '<div style="font-size:32px; font-weight:900; color:var(--amber-light); margin:6px 0;">' + p.score + '</div>' +
+              '<div style="font-size:12px; color:var(--muted);">Идеальных рядов: ' + p.perfectOrders + ' • Близких пар: ' + p.closeHits + '</div>' +
+              '</div>';
+          }
+          podHtml += '</div>';
+
+          var tableRows = ranked.map(function (pl, idx) {
+            return '<div class="player-row"><strong>' + (idx + 1) + '. ' + esc(pl.name) + '</strong><span style="color:var(--amber-light); font-weight:900;">' + pl.score + ' очк.</span></div>';
+          }).join('');
+
+          stage.innerHTML =
+            '<div style="text-align:center;">' +
+              '<h2 style="font-size:34px; font-weight:900; margin:4px 0;">Итоги вечера!</h2>' +
+              '<p style="color:var(--text-soft); margin:0;">Спасибо за игру и тёплые воспоминания</p>' +
+            '</div>' +
+            podHtml +
+            '<div>' + tableRows + '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:18px;">' +
+              '<button type="button" class="btn btn-amber btn-lg" id="pod-replay">Сыграть ещё раз</button>' +
+              '<button type="button" class="btn btn-lg" id="pod-tea">Перейти в «Режим под чай»</button>' +
+              '<button type="button" class="btn btn-lg" id="pod-hub">В главное меню</button>' +
+            '</div>';
+          byId('pod-replay').addEventListener('click', startGame);
+          byId('pod-tea').addEventListener('click', function () {
+            state.settings.mode = 'tea';
+            state.game.phase = 'tea';
+            state.game.teaIndex = 0;
+            state.game.teaPlaying = true;
+            state.showSim = false;
+            byId('sim-panel').classList.add('hidden');
+            byId('game-layout').classList.remove('with-sim');
+            startTeaLoop();
+            renderGameStage();
+          });
+          byId('pod-hub').addEventListener('click', function () { state.game.phase = 'idle'; switchView('hub'); });
+          return;
+        }
+
+        /* PLAYING / REVEAL */
+        var isRev = (state.game.phase === 'reveal');
+        var rType = state.game.roundType;
+        var title = rType === 'order4' ? 'Расставьте 4 фото от старого к новому' :
+                    (rType === 'earlier' ? 'Что было раньше?' : 'В каком году сделано это фото?');
+        var sub = isRev ? (rType === 'earlier' ? 'Разница между снимками: ' + state.game.diffLabel :
+                           (rType === 'order4' ? 'Раскрытие! Разброс между первым и последним: ' + state.game.diffLabel :
+                           'Правильный год: ' + state.game.correctOrderIds[0])) :
+                          (rType === 'order4' ? 'На телефонах переставьте пустые цветные рамки А / Б / В / Г' :
+                           (rType === 'earlier' ? 'Выберите более ранний кадр по его цветной рамке' :
+                           'Передвиньте ползунок года на телефоне'));
+
+        var itemsToRender = state.game.items.slice();
+        if (isRev && rType === 'order4') {
+          itemsToRender.sort(function (a, b) {
+            return state.game.correctOrderIds.indexOf(a.frame.id) - state.game.correctOrderIds.indexOf(b.frame.id);
+          });
+        }
+
+        var answeredCnt = 0;
+        for (var ai = 0; ai < state.players.length; ai++) {
+          if (state.game.answers[state.players[ai].id]) answeredCnt++;
+        }
+
+        var gridCls = rType === 'order4' ? 'four-grid' : (rType === 'earlier' ? 'pair-grid' : 'single-wrap');
+        var cardsHtml = '';
+        for (var ci = 0; ci < itemsToRender.length; ci++) {
+          var it = itemsToRender[ci];
+          var fr = it.frame;
+          var isWin = isRev && ((rType === 'earlier' && fr.id === state.game.correctOrderIds[0]) || (rType === 'order4' && ci === 0));
+          var posBadge = (isRev && rType === 'order4') ? '<span style="background:var(--amber); color:#12101c; border-radius:8px; padding:1px 8px; font-size:13px;">№' + (ci + 1) + '</span>' : '';
+          cardsHtml +=
+            '<div class="tv-frame-card ' + fr.cls + (isWin ? ' winner-glow' : '') + '">' +
+              '<div class="tv-frame-header">' +
+                '<span class="tv-frame-pill"><span class="tv-frame-shape">' + fr.shape + '</span> ' + fr.letter + ' · ' + fr.name + '</span>' +
+                posBadge +
+              '</div>' +
+              '<div class="tv-frame-inner">' +
+                '<span class="tv-frame-corner corner-tl">' + fr.shape + '</span>' +
+                '<span class="tv-frame-corner corner-tr">' + fr.shape + '</span>' +
+                '<span class="tv-frame-corner corner-bl">' + fr.shape + '</span>' +
+                '<span class="tv-frame-corner corner-br">' + fr.shape + '</span>' +
+                '<img src="' + esc(it.photo.url) + '" alt="Кадр ' + fr.letter + '">' +
+              '</div>' +
+              (isRev ? '<div class="reveal-meta">' +
+                '<div class="reveal-date">' + esc(formatPhotoDate(it.photo)) + '</div>' +
+                '<div class="reveal-caption">' + esc(it.photo.caption || 'Без подписи') + '</div>' +
+                (isWin && rType === 'earlier' ? '<div class="diff-badge">Раньше на ' + esc(state.game.diffLabel) + '</div>' : '') +
+              '</div>' : '') +
+            '</div>';
+        }
+
+        var resultsHtml = '';
+        if (isRev) {
+          resultsHtml = '<div class="player-results-strip">';
+          for (var ri = 0; ri < state.players.length; ri++) {
+            var pl = state.players[ri];
+            var rr = state.game.roundResults[pl.id] || { gained: 0, note: '' };
+            var chainHtml = '';
+            if (rType === 'order4' && rr.ans && rr.ans.order) {
+              chainHtml = '<div class="mini-chain">' + rr.ans.order.map(function (fid, idx) {
+                var fObj = getFrame(fid);
+                var ok = (fid === state.game.correctOrderIds[idx]);
+                return '<span class="mini-chip" style="background:#221c35; color:' + fObj.color + '; border-color:' + (ok ? '#34d399' : '#f43f5e') + ';">' + fObj.shape + ' ' + fObj.letter + '</span>';
+              }).join('') + '</div>';
+            }
+            resultsHtml += '<div class="res-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                '<strong>' + esc(pl.name) + (pl.streak > 1 ? ' 🔥×' + pl.streak : '') + '</strong>' +
+                '<span style="font-weight:900; color:' + (rr.gained > 0 ? 'var(--emerald-light)' : 'var(--muted)') + ';">+' + rr.gained + ' (всего ' + pl.score + ')</span>' +
+              '</div>' +
+              '<div style="font-size:12px; color:var(--text-soft); margin-top:3px;">' + esc(rr.note) + '</div>' +
+              chainHtml +
+            '</div>';
+          }
+          resultsHtml += '</div>';
+        }
+
+        stage.innerHTML =
+          '<div>' +
+            '<div class="tv-topbar">' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+                '<span class="stat-pill">Раунд <strong>' + state.game.round + ' / ' + state.game.totalRounds + '</strong></span>' +
+                '<span class="stat-pill">Ответили: <strong>' + answeredCnt + ' / ' + state.players.length + '</strong></span>' +
+                (state.settings.timer > 0 && !isRev ? '<span id="tv-timer-pill" class="stat-pill">⏱ ' + state.game.timeLeft + ' с</span>' : '') +
+              '</div>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-sm" id="btn-toggle-sim-tv">' + (state.showSim ? 'Скрыть телефон' : 'Показать телефон') + '</button>' +
+                '<button type="button" class="btn btn-sm" id="btn-tv-fs">Полный экран</button>' +
+                '<button type="button" class="btn btn-sm" id="btn-tv-exit">В меню</button>' +
+              '</div>' +
+            '</div>' +
+            '<h2 class="tv-title">' + esc(title) + '</h2>' +
+            '<p class="tv-sub">' + esc(sub) + '</p>' +
+            '<div class="' + gridCls + '">' + cardsHtml + '</div>' +
+            resultsHtml +
+          '</div>' +
+          '<div style="display:flex; justify-content:center; gap:12px; margin-top:18px;">' +
+            (isRev ?
+              '<button type="button" class="btn btn-amber btn-lg" id="btn-next-round">' + (state.game.round >= state.game.totalRounds ? 'Показать подиум →' : 'Следующий раунд →') + '</button>' :
+              '<button type="button" class="btn btn-amber btn-lg" id="btn-reveal-now">Показать ответ сейчас</button>') +
+          '</div>';
+
+        byId('btn-toggle-sim-tv').addEventListener('click', toggleSim);
+        byId('btn-tv-fs').addEventListener('click', toggleFullscreen);
+        byId('btn-tv-exit').addEventListener('click', function () { clearGameTimers(); state.game.phase = 'idle'; switchView('hub'); });
+        if (isRev) byId('btn-next-round').addEventListener('click', nextRound);
+        else byId('btn-reveal-now').addEventListener('click', revealRound);
+      }
+
+      function toggleSim() {
+        state.showSim = !state.showSim;
+        byId('sim-panel').classList.toggle('hidden', !state.showSim);
+        byId('game-layout').classList.toggle('with-sim', state.showSim);
+        if (state.game.phase !== 'idle' && state.game.phase !== 'tea') {
+          var btn = byId('btn-toggle-sim-tv');
+          if (btn) btn.textContent = state.showSim ? 'Скрыть телефон' : 'Показать телефон';
+        }
+      }
+      window.kpToggleSim = toggleSim;
+
+      function toggleFullscreen() {
+        try {
+          var stage = byId('tv-stage');
+          if (!document.fullscreenElement) {
+            if (stage.requestFullscreen) stage.requestFullscreen();
+            else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+       * ОБЩИЙ РЕНДЕР ПУЛЬТА С ПУСТЫМИ УЗОРЧАТЫМИ РАМКАМИ (СИМУЛЯТОР И ?join=)
+       * ===================================================================== */
+      function buildOrderListHtml(orderIds, selectedIdx) {
+        var html = '<div style="font-size:11px; color:var(--amber-light); font-weight:800; text-align:center;">▲ РАНЬШЕ ВСЕХ (СТАРОЕ) ▲</div>';
+        html += '<div class="drag-list" style="display:flex; flex-direction:column; gap:8px;">';
+        for (var i = 0; i < orderIds.length; i++) {
+          var fr = getFrame(orderIds[i]);
+          var selCls = (selectedIdx === i) ? ' selected-swap' : '';
+          html +=
+            '<div class="phone-frame-card ' + fr.cls + selCls + '" data-idx="' + i + '" data-fid="' + fr.id + '">' +
+              '<div class="phone-frame-hollow">' +
+                '<div class="phone-frame-center">' +
+                  '<div class="phone-pos-num">' + (i + 1) + '</div>' +
+                  '<div class="phone-glyph">' + fr.shape + '</div>' +
+                  '<div class="phone-label-wrap">' +
+                    '<div class="phone-label-title">' + fr.letter + ' · ' + fr.name + '</div>' +
+                    '<div class="phone-label-sub">Перетащи или нажми 2 рамки</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="phone-arrows">' +
+                  '<button type="button" class="arr-btn" data-move="up" data-idx="' + i + '" aria-label="Выше"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
+                  '<button type="button" class="arr-btn" data-move="down" data-idx="' + i + '" aria-label="Ниже"' + (i === orderIds.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+        html += '</div>';
+        html += '<div style="font-size:11px; color:var(--emerald-light); font-weight:800; text-align:center;">▼ ПОЗЖЕ ВСЕХ (НОВОЕ) ▼</div>';
+        return html;
+      }
+
+      function attachOrderInteractions(container, draftObj, onRerender) {
+        var listEl = container.querySelector('.drag-list');
+        if (!listEl) return;
+
+        /* Кнопки ▲/▼ */
+        var arrBtns = listEl.querySelectorAll('.arr-btn');
+        for (var b = 0; b < arrBtns.length; b++) {
+          arrBtns[b].addEventListener('click', function (e) {
+            e.stopPropagation();
+            var idx = parseInt(this.getAttribute('data-idx'), 10);
+            var dir = this.getAttribute('data-move') === 'up' ? -1 : 1;
+            var to = idx + dir;
+            if (to < 0 || to >= draftObj.order.length) return;
+            var tmp = draftObj.order[idx];
+            draftObj.order[idx] = draftObj.order[to];
+            draftObj.order[to] = tmp;
+            draftObj.selectedIdx = -1;
+            sfxSwap();
+            onRerender();
+          });
+        }
+
+        /* Pointer Events drag-and-drop + запасной обмен двумя тапами */
+        var cards = listEl.querySelectorAll('.phone-frame-card');
+        for (var i = 0; i < cards.length; i++) {
+          (function (card) {
+            var startY = 0, active = false, moved = false, origIdx = 0;
+            card.addEventListener('pointerdown', function (e) {
+              if (e.target && e.target.closest && e.target.closest('.arr-btn')) return;
+              startY = e.clientY;
+              active = true;
+              moved = false;
+              origIdx = parseInt(card.getAttribute('data-idx'), 10);
+              try { card.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            card.addEventListener('pointermove', function (e) {
+              if (!active) return;
+              var dy = e.clientY - startY;
+              if (Math.abs(dy) > 9) moved = true;
+              if (!moved) return;
+              card.classList.add('dragging');
+              card.style.transform = 'translateY(' + dy + 'px) scale(1.03)';
+            });
+            function endDrag(e) {
+              if (!active) return;
+              active = false;
+              card.classList.remove('dragging');
+              card.style.transform = '';
+              if (!moved) {
+                /* 2-тап обмен */
+                if (draftObj.selectedIdx === -1) {
+                  draftObj.selectedIdx = origIdx;
+                  sfxClick();
+                } else if (draftObj.selectedIdx === origIdx) {
+                  draftObj.selectedIdx = -1;
+                } else {
+                  var tmp2 = draftObj.order[draftObj.selectedIdx];
+                  draftObj.order[draftObj.selectedIdx] = draftObj.order[origIdx];
+                  draftObj.order[origIdx] = tmp2;
+                  draftObj.selectedIdx = -1;
+                  sfxSwap();
+                }
+                onRerender();
+                return;
+              }
+              /* Вычисляем слот по позиции указателя */
+              var all = listEl.querySelectorAll('.phone-frame-card');
+              var targetIdx = origIdx;
+              var minDist = 1e9;
+              for (var k = 0; k < all.length; k++) {
+                var r = all[k].getBoundingClientRect();
+                var mid = r.top + r.height / 2;
+                var d = Math.abs(e.clientY - mid);
+                if (d < minDist) { minDist = d; targetIdx = k; }
+              }
+              if (targetIdx !== origIdx) {
+                var movedItem = draftObj.order.splice(origIdx, 1)[0];
+                draftObj.order.splice(targetIdx, 0, movedItem);
+                sfxSwap();
+              }
+              draftObj.selectedIdx = -1;
+              onRerender();
+            }
+            card.addEventListener('pointerup', endDrag);
+            card.addEventListener('pointercancel', endDrag);
+          })(cards[i]);
+        }
+      }
+
+      /* Встроенный телефон-симулятор на экране ТВ */
+      function renderSimPhone() {
+        var sel = byId('sim-player-select');
+        var body = byId('sim-phone-body');
+        if (!sel || !body) return;
+
+        sel.innerHTML = state.players.map(function (p) {
+          return '<option value="' + esc(p.id) + '"' + (p.id === state.simPlayerId ? ' selected' : '') + '>' + esc(p.name) + ' (' + p.score + ')</option>';
+        }).join('');
+
+        if (state.game.phase !== 'playing') {
+          var txt = state.game.phase === 'reveal' ? 'Ответ раскрыт на телевизоре!' :
+                    (state.game.phase === 'podium' ? 'Финал! Поздравляем победителей.' : 'Ожидание начала раунда…');
+          body.innerHTML = '<div style="text-align:center; padding:32px 12px; color:var(--text-soft); font-size:14px;">' + txt + '</div>';
+          return;
+        }
+
+        var already = !!state.game.answers[state.simPlayerId];
+        if (already) {
+          body.innerHTML = '<div style="text-align:center; padding:34px 12px; color:var(--emerald-light); font-weight:800;">✓ Ответ отправлен!<br><span style="color:var(--muted); font-weight:500; font-size:12px;">Переключите игрока сверху или нажмите «Показать ответ» на ТВ.</span></div>';
+          return;
+        }
+
+        var rType = state.game.roundType;
+        if (rType === 'order4') {
+          body.innerHTML = buildOrderListHtml(state.simDraft.order, state.simDraft.selectedIdx) +
+            '<button type="button" class="btn btn-amber btn-lg" id="sim-submit-order" style="width:100%;">Отправить порядок</button>';
+          attachOrderInteractions(body, state.simDraft, renderSimPhone);
+          byId('sim-submit-order').addEventListener('click', function () {
+            sfxClick();
+            state.game.answers[state.simPlayerId] = { order: state.simDraft.order.slice() };
+            broadcastHostState();
+            renderGameStage();
+            renderSimPhone();
+            checkAllAnswered();
+          });
+        } else if (rType === 'earlier') {
+          var html = '<div style="text-align:center; font-size:13px; font-weight:800; color:var(--amber-light);">Нажмите рамку более раннего фото:</div>';
+          for (var i = 0; i < state.game.items.length; i++) {
+            var fr = state.game.items[i].frame;
+            html += '<button type="button" class="phone-pick-btn ' + fr.cls + '" data-pick="' + fr.id + '">' +
+              '<div class="phone-frame-hollow">' +
+                '<div class="phone-frame-center">' +
+                  '<div class="phone-glyph">' + fr.shape + '</div>' +
+                  '<div class="phone-label-title">' + fr.letter + ' · ' + fr.name + '</div>' +
+                '</div>' +
+              '</div></button>';
+          }
+          body.innerHTML = html;
+          var btns = body.querySelectorAll('[data-pick]');
+          for (var k = 0; k < btns.length; k++) {
+            btns[k].addEventListener('click', function () {
+              sfxClick();
+              state.game.answers[state.simPlayerId] = { frameId: this.getAttribute('data-pick') };
+              broadcastHostState();
+              renderGameStage();
+              renderSimPhone();
+              checkAllAnswered();
+            });
+          }
+        } else {
+          var yb = getYearBounds();
+          body.innerHTML =
+            '<div style="text-align:center; padding:8px 0;">' +
+              '<div style="font-size:12px; color:var(--muted); font-weight:700;">ВЫБЕРИТЕ ГОД</div>' +
+              '<div id="sim-year-val" style="font-size:44px; font-weight:900; color:var(--amber-light);">' + state.simDraft.yearVal + '</div>' +
+            '</div>' +
+            '<input id="sim-year-slider" type="range" class="year-slider" min="' + yb.min + '" max="' + yb.max + '" value="' + state.simDraft.yearVal + '">' +
+            '<div style="display:flex; justify-content:center; gap:6px;">' +
+              '<button type="button" class="btn btn-sm" data-dy="-5">−5</button>' +
+              '<button type="button" class="btn btn-sm" data-dy="-1">−1</button>' +
+              '<button type="button" class="btn btn-sm" data-dy="1">+1</button>' +
+              '<button type="button" class="btn btn-sm" data-dy="5">+5</button>' +
+            '</div>' +
+            '<button type="button" class="btn btn-amber btn-lg" id="sim-submit-year" style="width:100%;">Подтвердить год</button>';
+          var sld = byId('sim-year-slider');
+          sld.addEventListener('input', function () {
+            state.simDraft.yearVal = parseInt(this.value, 10);
+            byId('sim-year-val').textContent = String(state.simDraft.yearVal);
+          });
+          var dyBtns = body.querySelectorAll('[data-dy]');
+          for (var j = 0; j < dyBtns.length; j++) {
+            dyBtns[j].addEventListener('click', function () {
+              var nv = state.simDraft.yearVal + parseInt(this.getAttribute('data-dy'), 10);
+              state.simDraft.yearVal = Math.max(yb.min, Math.min(yb.max, nv));
+              sld.value = String(state.simDraft.yearVal);
+              byId('sim-year-val').textContent = String(state.simDraft.yearVal);
+            });
+          }
+          byId('sim-submit-year').addEventListener('click', function () {
+            sfxClick();
+            state.game.answers[state.simPlayerId] = { year: state.simDraft.yearVal };
+            broadcastHostState();
+            renderGameStage();
+            renderSimPhone();
+            checkAllAnswered();
+          });
+        }
+      }
+
+      /* Полноэкранный пульт игрока (?join=XXXX) */
+      function renderRemoteView() {
+        var root = byId('remote-root');
+        if (!root) return;
+
+        if (!state.remote.name) {
+          root.innerHTML =
+            '<div class="panel" style="margin-top:24px; text-align:center;">' +
+              '<div style="font-size:28px; font-weight:900; color:var(--amber-light);">Кадры Памяти</div>' +
+              '<div style="font-size:14px; color:var(--text-soft); margin:6px 0 18px;">Пульт игрока • Комната <strong>' + esc(state.roomCode) + '</strong></div>' +
+              '<input id="remote-name-input" type="text" class="input-ctrl" placeholder="Ваше имя (например, Оля)" maxlength="20" style="font-size:18px; text-align:center; margin-bottom:12px;">' +
+              '<button id="remote-join-btn" type="button" class="btn btn-amber btn-lg" style="width:100%;">Войти в игру</button>' +
+              '<div style="font-size:12px; color:var(--muted); margin-top:12px;">Фотографии не отправляются на телефон — здесь будут только цветные рамки А/Б/В/Г.</div>' +
+            '</div>';
+          byId('remote-join-btn').addEventListener('click', function () {
+            var val = (byId('remote-name-input').value || '').trim();
+            if (!val) { showToast('Введите ваше имя', 'err'); return; }
+            state.remote.name = val;
+            state.remote.playerId = 'rem_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+            sendGuestMsg({ type: 'join', playerId: state.remote.playerId, name: state.remote.name });
+            renderRemoteView();
+          });
+          return;
+        }
+
+        var snap = state.remote.gameSnap;
+        var me = null;
+        if (snap && snap.players) {
+          for (var i = 0; i < snap.players.length; i++) {
+            if (snap.players[i].id === state.remote.playerId) { me = snap.players[i]; break; }
+          }
+        }
+
+        var header =
+          '<div class="panel" style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">' +
+            '<div><strong>' + esc(state.remote.name) + '</strong><div style="font-size:11px; color:var(--muted);">' + esc(state.remote.statusText) + '</div></div>' +
+            '<div style="font-size:20px; font-weight:900; color:var(--amber-light);">' + (me ? me.score : 0) + ' очк.</div>' +
+          '</div>';
+
+        if (!snap || snap.phase === 'idle' || snap.phase === 'tea') {
+          root.innerHTML = header +
+            '<div class="panel" style="text-align:center; padding:40px 16px;">' +
+              '<div style="font-size:20px; font-weight:800;">Вы в комнате ' + esc(state.roomCode) + '!</div>' +
+              '<div style="font-size:14px; color:var(--text-soft); margin-top:6px;">Ждём, когда на телевизоре начнётся следующий раунд…</div>' +
+            '</div>';
+          return;
+        }
+
+        if (snap.phase === 'reveal') {
+          var rr = (snap.roundResults && snap.roundResults[state.remote.playerId]) || { gained: 0, note: '' };
+          root.innerHTML = header +
+            '<div class="panel" style="text-align:center; padding:32px 16px;">' +
+              '<div style="font-size:14px; color:var(--muted);">Раунд ' + snap.round + '</div>' +
+              '<div style="font-size:40px; font-weight:900; color:' + (rr.gained > 0 ? 'var(--emerald-light)' : 'var(--coral)') + '; margin:6px 0;">+' + rr.gained + '</div>' +
+              '<div style="font-size:16px; color:var(--text);">' + esc(rr.note) + '</div>' +
+              '<div style="font-size:13px; color:var(--muted); margin-top:14px;">Смотрите результат на телевизоре!</div>' +
+            '</div>';
+          return;
+        }
+
+        if (snap.phase === 'podium') {
+          root.innerHTML = header +
+            '<div class="panel" style="text-align:center; padding:36px 16px;">' +
+              '<div style="font-size:26px; font-weight:900;">Игра завершена!</div>' +
+              '<div style="font-size:16px; color:var(--text-soft); margin-top:8px;">Ваш итог: <strong style="color:var(--amber-light);">' + (me ? me.score : 0) + ' очк.</strong></div>' +
+            '</div>';
+          return;
+        }
+
+        if (state.remote.submittedRound === snap.round) {
+          root.innerHTML = header +
+            '<div class="panel" style="text-align:center; padding:42px 16px; color:var(--emerald-light); font-weight:800;">✓ Ответ отправлен!<br><span style="color:var(--muted); font-size:13px; font-weight:500;">Ждём остальных игроков…</span></div>';
+          return;
+        }
+
+        var bodyHtml = '';
+        if (snap.roundType === 'order4') {
+          if (!state.remote.draftOrder.length) state.remote.draftOrder = snap.frames.map(function (f) { return f.id; });
+          bodyHtml = buildOrderListHtml(state.remote.draftOrder, state.remote.selectedIdx) +
+            '<button type="button" class="btn btn-amber btn-lg" id="rem-submit-order" style="width:100%;">Отправить порядок</button>';
+          root.innerHTML = header + bodyHtml;
+          attachOrderInteractions(root, state.remote, renderRemoteView);
+          byId('rem-submit-order').addEventListener('click', function () {
+            sfxClick();
+            state.remote.submittedRound = snap.round;
+            sendGuestMsg({ type: 'answer', playerId: state.remote.playerId, answer: { order: state.remote.draftOrder.slice() } });
+            renderRemoteView();
+          });
+        } else if (snap.roundType === 'earlier') {
+          bodyHtml = '<div style="text-align:center; font-size:15px; font-weight:800; color:var(--amber-light);">Что было раньше?</div>';
+          for (var j = 0; j < snap.frames.length; j++) {
+            var fr = snap.frames[j];
+            bodyHtml += '<button type="button" class="phone-pick-btn ' + fr.cls + '" data-rpick="' + fr.id + '">' +
+              '<div class="phone-frame-hollow"><div class="phone-frame-center">' +
+              '<div class="phone-glyph">' + fr.shape + '</div>' +
+              '<div class="phone-label-title">' + fr.letter + ' · ' + fr.name + '</div>' +
+              '</div></div></button>';
+          }
+          root.innerHTML = header + bodyHtml;
+          var rbtns = root.querySelectorAll('[data-rpick]');
+          for (var k = 0; k < rbtns.length; k++) {
+            rbtns[k].addEventListener('click', function () {
+              sfxClick();
+              state.remote.submittedRound = snap.round;
+              sendGuestMsg({ type: 'answer', playerId: state.remote.playerId, answer: { frameId: this.getAttribute('data-rpick') } });
+              renderRemoteView();
+            });
+          }
+        } else {
+          root.innerHTML = header +
+            '<div class="panel" style="text-align:center;">' +
+              '<div style="font-size:13px; color:var(--muted); font-weight:700;">В КАКОМ ГОДУ СДЕЛАНО ФОТО?</div>' +
+              '<div id="rem-year-val" style="font-size:48px; font-weight:900; color:var(--amber-light); margin:8px 0;">' + state.remote.yearVal + '</div>' +
+              '<input id="rem-year-slider" type="range" class="year-slider" min="' + snap.yearMin + '" max="' + snap.yearMax + '" value="' + state.remote.yearVal + '">' +
+              '<div style="display:flex; justify-content:center; gap:8px; margin:12px 0;">' +
+                '<button type="button" class="btn btn-sm" data-rdy="-5">−5</button>' +
+                '<button type="button" class="btn btn-sm" data-rdy="-1">−1</button>' +
+                '<button type="button" class="btn btn-sm" data-rdy="1">+1</button>' +
+                '<button type="button" class="btn btn-sm" data-rdy="5">+5</button>' +
+              '</div>' +
+              '<button type="button" class="btn btn-amber btn-lg" id="rem-submit-year" style="width:100%;">Отправить год</button>' +
+            '</div>';
+          var rsld = byId('rem-year-slider');
+          rsld.addEventListener('input', function () {
+            state.remote.yearVal = parseInt(this.value, 10);
+            byId('rem-year-val').textContent = String(state.remote.yearVal);
+          });
+          var rdy = root.querySelectorAll('[data-rdy]');
+          for (var m = 0; m < rdy.length; m++) {
+            rdy[m].addEventListener('click', function () {
+              var nv = state.remote.yearVal + parseInt(this.getAttribute('data-rdy'), 10);
+              state.remote.yearVal = Math.max(snap.yearMin, Math.min(snap.yearMax, nv));
+              rsld.value = String(state.remote.yearVal);
+              byId('rem-year-val').textContent = String(state.remote.yearVal);
+            });
+          }
+          byId('rem-submit-year').addEventListener('click', function () {
+            sfxClick();
+            state.remote.submittedRound = snap.round;
+            sendGuestMsg({ type: 'answer', playerId: state.remote.playerId, answer: { year: state.remote.yearVal } });
+            renderRemoteView();
+          });
+        }
+      }
+
+      /* =====================================================================
+       * ОТРИСОВКА QR-КОДА И СПИСКА ИГРОКОВ
+       * ===================================================================== */
+      function renderQrView() {
+        var url = getJoinUrl();
+        byId('room-code-display').textContent = state.roomCode;
+        var prev = byId('qr-url-preview');
+        if (prev) prev.textContent = url;
+        var warn = byId('qr-warn');
+        var canvas = byId('qr-canvas');
+        var res = QRGen.drawOnCanvas(canvas, url);
+        if (!res.ok) {
+          if (warn) {
+            warn.textContent = 'Слишком длинный адрес (' + url.length + ' симв.). Максимум для QR — 271 байт. Нажмите «Короткий по умолчанию».';
+            warn.classList.remove('hidden');
+          }
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fef2f2'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#991b1b'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Адрес слишком длинный', canvas.width / 2, canvas.height / 2);
+        } else {
+          if (warn) warn.classList.add('hidden');
+          var note = byId('qr-note');
+          if (note) {
+            note.textContent = 'QR версии ' + res.version + ' (' + url.length + ' симв.) — отлично считывается камерой с телевизора.';
+          }
+        }
+        renderPlayersList();
+      }
+
+      function renderPlayersList() {
+        var box = byId('players-list');
+        if (!box) return;
+        box.innerHTML = state.players.map(function (pl, idx) {
+          var kind = pl.isBot ? 'Бот' : (pl.isRemote ? 'Телефон' : 'Локально');
+          return '<div class="player-row">' +
+            '<div><strong>' + esc(pl.name) + '</strong> <span style="font-size:12px; color:var(--muted);">(' + kind + ')</span></div>' +
+            '<div style="display:flex; align-items:center; gap:8px;">' +
+              '<span style="color:var(--amber-light); font-weight:800;">' + pl.score + ' очк.</span>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-del-player="' + idx + '" aria-label="Удалить игрока">✕</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        var dels = box.querySelectorAll('[data-del-player]');
+        for (var i = 0; i < dels.length; i++) {
+          dels[i].addEventListener('click', function () {
+            var idx = parseInt(this.getAttribute('data-del-player'), 10);
+            state.players.splice(idx, 1);
+            renderPlayersList();
+            updateHubStats();
+          });
+        }
+      }
+
+      /* =====================================================================
+       * ВКЛАДКА «МОИ ФОТО И ДАТЫ» + ОБРАБОТКА ЗАГРУЗКИ ФАЙЛОВ
+       * ===================================================================== */
+      function renderPhotosView() {
+        var grid = byId('photo-grid');
+        var box = byId('close-pairs-box');
+        var cntLbl = byId('photo-count-label');
+        if (!grid) return;
+
+        var d1 = countClosePairs(1), d30 = countClosePairs(30), d90 = countClosePairs(90), d365 = countClosePairs(365);
+        if (box) {
+          box.innerHTML = '<strong>Готовность к «Что было раньше?»:</strong> ' +
+            '<span class="stat-pill" style="margin-left:6px;">≤1 дня: <strong>' + d1 + '</strong></span> ' +
+            '<span class="stat-pill">≤30 дн: <strong>' + d30 + '</strong></span> ' +
+            '<span class="stat-pill">≤90 дн: <strong>' + d90 + '</strong></span> ' +
+            '<span class="stat-pill">≤1 года: <strong>' + d365 + '</strong></span>';
+        }
+
+        var list = state.photos.filter(function (p) {
+          if (state.photoFilter === 'ready') return !p.excluded && p.dateObj && p.dateObj.precision !== 'none';
+          if (state.photoFilter === 'missing') return !p.dateObj || p.dateObj.precision === 'none';
+          if (state.photoFilter === 'whatsapp') return p.isWhatsApp;
+          if (state.photoFilter === 'gps') return p.hasGps;
+          return true;
+        });
+
+        if (cntLbl) cntLbl.textContent = 'Показано: ' + list.length + ' из ' + state.photos.length;
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--muted);">В этом фильтре пока нет фотографий.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (p) {
+          var hasDate = p.dateObj && p.dateObj.precision !== 'none';
+          var cls = 'photo-card' + (p.excluded ? ' excluded' : '') + (!hasDate ? ' missing' : (p.isWhatsApp && p.chosenSource !== 'exif' ? ' warn' : ''));
+          var bLeft = !hasDate ? '<span class="badge badge-none">Без даты</span>' :
+                      (p.chosenSource === 'exif' ? '<span class="badge badge-exif">EXIF</span>' :
+                      (p.isWhatsApp ? '<span class="badge badge-wa">WhatsApp</span>' :
+                      (p.chosenSource === 'manual' ? '<span class="badge badge-manual">Вручную</span>' : '<span class="badge badge-filename">Имя</span>')));
+          var bRight = p.hasGps ? '<span class="badge badge-gps">GPS скрыт</span>' : '';
+          return '<div class="' + cls + '">' +
+            '<div class="photo-thumb" data-edit-id="' + esc(p.id) + '">' +
+              '<img src="' + esc(p.url) + '" alt="' + esc(p.caption || p.name) + '">' +
+              '<div class="p-badges">' + bLeft + bRight + '</div>' +
+            '</div>' +
+            '<div class="photo-meta">' +
+              '<div style="font-weight:800; font-size:14px; color:var(--amber-light);">' + esc(formatPhotoDate(p)) + '</div>' +
+              '<div style="font-size:13px; color:var(--text);">' + esc(p.caption || 'Без подписи') + '</div>' +
+              '<div style="font-size:11px; color:var(--muted); word-break:break-all;">' + esc(p.name) + '</div>' +
+              '<div style="display:flex; gap:6px; margin-top:auto; padding-top:6px;">' +
+                '<button type="button" class="btn btn-sm" style="flex:1;" data-edit-btn="' + esc(p.id) + '">Изменить</button>' +
+                '<button type="button" class="btn btn-sm" data-toggle-ex="' + esc(p.id) + '">' + (p.excluded ? 'Вернуть' : 'Скрыть') + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var edits = grid.querySelectorAll('[data-edit-id], [data-edit-btn]');
+        for (var i = 0; i < edits.length; i++) {
+          edits[i].addEventListener('click', function () {
+            var id = this.getAttribute('data-edit-id') || this.getAttribute('data-edit-btn');
+            openPhotoEditModal(id);
+          });
+        }
+        var toggles = grid.querySelectorAll('[data-toggle-ex]');
+        for (var j = 0; j < toggles.length; j++) {
+          toggles[j].addEventListener('click', function () {
+            var id = this.getAttribute('data-toggle-ex');
+            for (var k = 0; k < state.photos.length; k++) {
+              if (state.photos[k].id === id) {
+                state.photos[k].excluded = !state.photos[k].excluded;
+                break;
+              }
+            }
+            renderPhotosView();
+            updateHubStats();
+          });
+        }
+      }
+
+      function processIncomingFiles(entries) {
+        var imgEntries = entries.filter(function (en) {
+          return en.file && (/^image\//i.test(en.file.type) || /\.(jpe?g|png|webp|gif)$/i.test(en.file.name));
+        });
+        if (!imgEntries.length) {
+          showToast('В выбранном не найдено изображений.', 'err');
+          return;
+        }
+        var added = 0;
+        var pending = imgEntries.length;
+
+        imgEntries.forEach(function (en, idx) {
+          var f = en.file;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var buf = ev.target.result;
+            var exif = parseJpegExif(buf);
+            var fnInfo = parseFilenameDate(f.name);
+            var sources = [];
+            if (exif.original) sources.push({ key: 'exif', label: 'EXIF DateTimeOriginal', dateObj: exif.original });
+            else if (exif.digitized) sources.push({ key: 'exif', label: 'EXIF DateTimeDigitized', dateObj: exif.digitized });
+            else if (exif.modify) sources.push({ key: 'exif', label: 'EXIF DateTime', dateObj: exif.modify });
+            if (fnInfo) sources.push({ key: 'filename', label: fnInfo.label, dateObj: fnInfo.dateObj });
+
+            var chosen = sources.length ? sources[0].dateObj : makeDateObj(null);
+            var chosenKey = sources.length ? sources[0].key : 'none';
+            var objUrl = '';
+            try { objUrl = URL.createObjectURL(f); } catch (e) {}
+
+            state.photos.push({
+              id: 'u_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 999),
+              name: f.name,
+              relPath: en.relPath || f.name,
+              url: objUrl,
+              isDemo: false,
+              caption: '',
+              dateObj: chosen,
+              sources: sources,
+              chosenSource: chosenKey,
+              excluded: false,
+              isWhatsApp: !!(fnInfo && fnInfo.isWA),
+              hasGps: exif.hasGps
+            });
+            added++;
+            pending--;
+            if (pending === 0) {
+              showToast('Добавлено фото: ' + added, 'ok');
+              renderPhotosView();
+              updateHubStats();
+            }
+          };
+          reader.onerror = function () {
+            pending--;
+            if (pending === 0) { renderPhotosView(); updateHubStats(); }
+          };
+          try {
+            reader.readAsArrayBuffer(f.slice(0, 262144));
+          } catch (e) {
+            pending--;
+          }
+        });
+      }
+
+      /* Модальное окно редактирования фото и подтверждения очистки */
+      function closeModal() {
+        byId('modal-backdrop').classList.add('hidden');
+      }
+      window.kpCloseModal = closeModal;
+
+      function openPhotoEditModal(id) {
+        var ph = null;
+        for (var i = 0; i < state.photos.length; i++) {
+          if (state.photos[i].id === id) { ph = state.photos[i]; break; }
+        }
+        if (!ph) return;
+        var d = ph.dateObj || makeDateObj(null);
+        var box = byId('modal-box');
+        var srcBtns = ph.sources.map(function (s, idx) {
+          return '<button type="button" class="btn btn-sm" data-use-src="' + idx + '">' + esc(s.label) + ': ' + esc(s.dateObj.iso) + '</button>';
+        }).join(' ');
+        box.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">' +
+            '<h3 style="margin:0;">Редактирование фото</h3>' +
+            '<button type="button" class="btn btn-sm" id="mod-close">✕</button>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:16px;">' +
+            '<div style="background:#0d0a14; border-radius:14px; overflow:hidden; max-height:320px; display:flex; align-items:center; justify-content:center;">' +
+              '<img src="' + esc(ph.url) + '" alt="" style="max-width:100%; max-height:320px; object-fit:contain;">' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:10px;">' +
+              '<div style="font-size:12px; color:var(--muted); word-break:break-all;">' + esc(ph.relPath || ph.name) + '</div>' +
+              (ph.hasGps ? '<div style="font-size:12px; color:#fef08a;">GPS-тег обнаружен в файле, но НЕ читается и не сохраняется.</div>' : '') +
+              (ph.isWhatsApp && ph.chosenSource !== 'exif' ? '<div style="font-size:12px; color:#fde68a;">WhatsApp часто стирает EXIF — дата взята из имени файла, проверьте при необходимости.</div>' : '') +
+              (srcBtns ? '<div><div style="font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px;">НАЙДЕННЫЕ ИСТОЧНИКИ</div>' + srcBtns + '</div>' : '') +
+              '<label style="font-size:12px; color:var(--muted); font-weight:700;">Подпись (показывается после ответа)</label>' +
+              '<input id="mod-caption" type="text" class="input-ctrl" value="' + esc(ph.caption) + '" placeholder="Например: Поездка на озеро">' +
+              '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">' +
+                '<div><label style="font-size:11px; color:var(--muted);">Год</label><input id="mod-year" type="number" class="input-ctrl" min="1950" max="2035" value="' + (d.year || '') + '"></div>' +
+                '<div><label style="font-size:11px; color:var(--muted);">Месяц</label><input id="mod-month" type="number" class="input-ctrl" min="1" max="12" value="' + (d.month || '') + '"></div>' +
+                '<div><label style="font-size:11px; color:var(--muted);">День</label><input id="mod-day" type="number" class="input-ctrl" min="1" max="31" value="' + (d.day || '') + '"></div>' +
+              '</div>' +
+              '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+                '<div><label style="font-size:11px; color:var(--muted);">Час</label><input id="mod-hour" type="number" class="input-ctrl" min="0" max="23" value="' + (d.precision === 'time' ? d.hour : '') + '"></div>' +
+                '<div><label style="font-size:11px; color:var(--muted);">Минута</label><input id="mod-min" type="number" class="input-ctrl" min="0" max="59" value="' + (d.precision === 'time' ? d.minute : '') + '"></div>' +
+              '</div>' +
+              '<div style="display:flex; gap:8px; margin-top:8px;">' +
+                '<button type="button" class="btn btn-amber" id="mod-save" style="flex:1;">Сохранить</button>' +
+                '<button type="button" class="btn btn-danger" id="mod-del">Удалить</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        byId('modal-backdrop').classList.remove('hidden');
+        byId('mod-close').addEventListener('click', closeModal);
+        var sbs = box.querySelectorAll('[data-use-src]');
+        for (var k = 0; k < sbs.length; k++) {
+          sbs[k].addEventListener('click', function () {
+            var s = ph.sources[parseInt(this.getAttribute('data-use-src'), 10)];
+            if (!s) return;
+            byId('mod-year').value = s.dateObj.year || '';
+            byId('mod-month').value = s.dateObj.month || '';
+            byId('mod-day').value = s.dateObj.day || '';
+            byId('mod-hour').value = s.dateObj.precision === 'time' ? s.dateObj.hour : '';
+            byId('mod-min').value = s.dateObj.precision === 'time' ? s.dateObj.minute : '';
+          });
+        }
+        byId('mod-save').addEventListener('click', function () {
+          ph.caption = (byId('mod-caption').value || '').trim();
+          var y = parseInt(byId('mod-year').value, 10);
+          var mo = parseInt(byId('mod-month').value, 10);
+          var da = parseInt(byId('mod-day').value, 10);
+          var hh = byId('mod-hour').value !== '' ? parseInt(byId('mod-hour').value, 10) : null;
+          var mm = byId('mod-min').value !== '' ? parseInt(byId('mod-min').value, 10) : null;
+          if (!isNaN(y) && y >= 1950 && y <= 2035) {
+            var prec = 'year';
+            if (!isNaN(mo) && mo >= 1 && mo <= 12) {
+              prec = 'month';
+              if (!isNaN(da) && da >= 1 && da <= 31 && isValidYMD(y, mo, da)) {
+                prec = 'day';
+                if (hh !== null && !isNaN(hh) && hh >= 0 && hh <= 23) prec = 'time';
+              }
+            }
+            ph.dateObj = makeDateObj(y, isNaN(mo) ? null : mo, isNaN(da) ? null : da, hh || 0, mm || 0, prec);
+            ph.chosenSource = 'manual';
+          } else {
+            ph.dateObj = makeDateObj(null);
+            ph.chosenSource = 'none';
+          }
+          closeModal();
+          renderPhotosView();
+          updateHubStats();
+          showToast('Изменения сохранены', 'ok');
+        });
+        byId('mod-del').addEventListener('click', function () {
+          if (!ph.isDemo && ph.url) { try { URL.revokeObjectURL(ph.url); } catch (e) {} }
+          state.photos = state.photos.filter(function (x) { return x.id !== ph.id; });
+          closeModal();
+          renderPhotosView();
+          updateHubStats();
+        });
+      }
+
+      function openConfirmClearModal() {
+        var box = byId('modal-box');
+        box.innerHTML =
+          '<h3 style="margin:0 0 10px;">Очистить список фотографий?</h3>' +
+          '<p style="color:var(--text-soft); margin:0 0 16px;">Все загруженные снимки будут удалены из памяти браузера. Файлы на вашем диске не пострадают.</p>' +
+          '<div style="display:flex; gap:10px; justify-content:flex-end;">' +
+            '<button type="button" class="btn" id="cfm-cancel">Отмена</button>' +
+            '<button type="button" class="btn btn-danger" id="cfm-ok">Очистить</button>' +
+          '</div>';
+        byId('modal-backdrop').classList.remove('hidden');
+        byId('cfm-cancel').addEventListener('click', closeModal);
+        byId('cfm-ok').addEventListener('click', function () {
+          for (var i = 0; i < state.photos.length; i++) {
+            if (!state.photos[i].isDemo && state.photos[i].url) {
+              try { URL.revokeObjectURL(state.photos[i].url); } catch (e) {}
+            }
+          }
+          state.photos = [];
+          closeModal();
+          renderPhotosView();
+          updateHubStats();
+          showToast('Список очищен', 'ok');
+        });
+      }
+
+      function exportDatesJson() {
+        var data = state.photos.map(function (p) {
+          return { name: p.name, caption: p.caption, dateObj: p.dateObj, excluded: !!p.excluded };
+        });
+        var blob = new Blob([JSON.stringify({ version: 1, items: data }, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'dates.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 1000);
+        showToast('Файл dates.json сохранён (без фото)', 'ok');
+      }
+
+      function importDatesJson(file) {
+        var r = new FileReader();
+        r.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            var arr = parsed && parsed.items ? parsed.items : [];
+            var applied = 0;
+            for (var i = 0; i < arr.length; i++) {
+              var item = arr[i];
+              for (var j = 0; j < state.photos.length; j++) {
+                if (state.photos[j].name === item.name) {
+                  if (item.dateObj && item.dateObj.year) {
+                    state.photos[j].dateObj = item.dateObj;
+                    state.photos[j].chosenSource = 'manual';
+                  }
+                  if (item.caption) state.photos[j].caption = item.caption;
+                  if (typeof item.excluded === 'boolean') state.photos[j].excluded = item.excluded;
+                  applied++;
+                }
+              }
+            }
+            renderPhotosView();
+            updateHubStats();
+            showToast('Применено меток: ' + applied, 'ok');
+          } catch (e) {
+            showToast('Не удалось прочитать JSON-файл', 'err');
+          }
+        };
+        r.readAsText(file);
+      }
+
+      /* =====================================================================
+       * КОНФЕТТИ НА CANVAS (ФИНАЛ ПОДИУМА)
+       * ===================================================================== */
+      function launchConfetti() {
+        var cvs = byId('confetti-canvas');
+        if (!cvs) return;
+        cvs.classList.remove('hidden');
+        var ctx = cvs.getContext('2d');
+        cvs.width = window.innerWidth;
+        cvs.height = window.innerHeight;
+        var colors = ['#fbbf24', '#f43f5e', '#38bdf8', '#34d399', '#fff7ed'];
+        var parts = [];
+        for (var i = 0; i < 110; i++) {
+          parts.push({
+            x: Math.random() * cvs.width,
+            y: -20 - Math.random() * 200,
+            vx: (Math.random() - 0.5) * 4,
+            vy: 2.5 + Math.random() * 4,
+            s: 6 + Math.random() * 8,
+            c: colors[i % colors.length],
+            rot: Math.random() * 360
+          });
+        }
+        var frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += 5;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+            ctx.restore();
+          }
+          frames++;
+          if (frames < 190) window.requestAnimationFrame(tick);
+          else { ctx.clearRect(0, 0, cvs.width, cvs.height); cvs.classList.add('hidden'); }
+        }
+        window.requestAnimationFrame(tick);
+      }
+
+      /* =====================================================================
+       * ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И ИНИЦИАЛИЗАЦИЯ
+       * ===================================================================== */
+      function switchView(view) {
+        state.view = view;
+        var btns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-view') === view);
+        }
+        var views = ['hub', 'photos', 'qr', 'play'];
+        for (var j = 0; j < views.length; j++) {
+          byId('view-' + views[j]).classList.toggle('hidden', views[j] !== view);
+        }
+        if (view === 'photos') renderPhotosView();
+        else if (view === 'qr') renderQrView();
+        else if (view === 'play') renderGameStage();
+        else updateHubStats();
+      }
+      window.kpSwitchView = switchView;
+
+      function reloadDemoSet() {
+        for (var i = 0; i < state.photos.length; i++) {
+          if (!state.photos[i].isDemo && state.photos[i].url) {
+            try { URL.revokeObjectURL(state.photos[i].url); } catch (e) {}
+          }
+        }
+        state.photos = createDemoPhotos();
+        state.photoFilter = 'all';
+        var chips = document.querySelectorAll('#photo-filters .chip');
+        for (var j = 0; j < chips.length; j++) {
+          chips[j].classList.toggle('active', chips[j].getAttribute('data-pfilter') === 'all');
+        }
+        updateHubStats();
+        renderPhotosView();
+        showToast('Демо-набор (14 воспоминаний) загружен!', 'ok');
+      }
+
+      function bindHostEvents() {
+        /* Навигация */
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () {
+            sfxClick();
+            switchView(this.getAttribute('data-view'));
+          });
+        }
+
+        /* Выбор режима */
+        var modeCards = document.querySelectorAll('#modes-grid .mode-card');
+        for (var m = 0; m < modeCards.length; m++) {
+          modeCards[m].addEventListener('click', function () {
+            sfxClick();
+            state.settings.mode = this.getAttribute('data-mode');
+            for (var k = 0; k < modeCards.length; k++) modeCards[k].classList.remove('active');
+            this.classList.add('active');
+          });
+        }
+
+        /* Запуск игры и перезагрузка демо */
+        byId('btn-start-game').addEventListener('click', startGame);
+        byId('btn-hub-demo').addEventListener('click', reloadDemoSet);
+        byId('btn-restore-demo').addEventListener('click', reloadDemoSet);
+
+        /* Звук */
+        byId('cfg-sound').addEventListener('change', function () {
+          state.settings.sound = this.checked;
+          safeSetLS('kp_sound', this.checked ? '1' : '0');
+          updateMusicUI();
+        });
+
+        /* Встроенная фоновая музыка */
+        byId('btn-music-toggle').addEventListener('click', function () {
+          if (state.settings.musicOn) pauseMusic();
+          else startMusic();
+        });
+        byId('btn-music-cfg').addEventListener('click', function (e) {
+          e.stopPropagation();
+          byId('music-popover').classList.toggle('hidden');
+        });
+        document.addEventListener('click', function (e) {
+          var pop = byId('music-popover');
+          var wrap = document.querySelector('.music-wrap');
+          if (pop && wrap && !wrap.contains(e.target)) pop.classList.add('hidden');
+        });
+        byId('music-track-select').addEventListener('change', function () {
+          state.settings.musicTrack = this.value;
+          safeSetLS('kp_music_track', this.value);
+          if (this.value === 'custom' && !customAudioEl) {
+            showToast('Загрузите свой MP3 кнопкой ниже или выберите встроенную мелодию.', 'err');
+          }
+          if (state.settings.musicOn) startMusic();
+          else updateMusicUI();
+        });
+        byId('music-vol-slider').addEventListener('input', function () {
+          state.settings.musicVol = parseInt(this.value, 10) / 100;
+          safeSetLS('kp_music_vol', String(state.settings.musicVol));
+          updateMusicVolume();
+        });
+        byId('music-sfx-check').addEventListener('change', function () {
+          state.settings.sound = this.checked;
+          safeSetLS('kp_sound', this.checked ? '1' : '0');
+          updateMusicUI();
+        });
+        byId('btn-pick-bgm').addEventListener('click', function () {
+          byId('input-bgm').click();
+        });
+        byId('input-bgm').addEventListener('change', function () {
+          var f = this.files && this.files[0];
+          if (!f) return;
+          saveCustomBgmBlob(f);
+          state.settings.musicTrack = 'custom';
+          safeSetLS('kp_music_track', 'custom');
+          startMusic();
+          showToast('Музыка сохранена в памяти этого браузера!', 'ok');
+          this.value = '';
+        });
+        byId('btn-try-local-bgm').addEventListener('click', function () {
+          try {
+            fetch('./bgm.mp3').then(function (resp) {
+              if (!resp.ok) throw new Error('404');
+              return resp.blob();
+            }).then(function (blob) {
+              attachCustomAudioBlob(blob, './bgm.mp3');
+              state.settings.musicTrack = 'custom';
+              safeSetLS('kp_music_track', 'custom');
+              startMusic();
+              showToast('Найден и запущен ./bgm.mp3!', 'ok');
+            }).catch(function () {
+              showToast('Файл ./bgm.mp3 не найден рядом с сайтом. Используется встроенная музыка.', 'err');
+            });
+          } catch (e) {
+            showToast('Проверка ./bgm.mp3 недоступна в этом режиме.', 'err');
+          }
+        });
+
+        /* Автозапуск музыки при первом клике, если она была включена ранее */
+        function resumeOnFirstGesture() {
+          if (pendingAutoMusic && state.settings.musicOn && !musicActive) {
+            pendingAutoMusic = false;
+            startMusic();
+          }
+          document.removeEventListener('click', resumeOnFirstGesture);
+          document.removeEventListener('keydown', resumeOnFirstGesture);
+        }
+        document.addEventListener('click', resumeOnFirstGesture);
+        document.addEventListener('keydown', resumeOnFirstGesture);
+
+        /* Горячие клавиши и пульт ТВ */
+        document.addEventListener('keydown', function (e) {
+          var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          if (e.key === 'Escape') closeModal();
+          else if (e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') {
+            if (state.settings.musicOn) pauseMusic(); else startMusic();
+          } else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+            if (state.view === 'play') toggleFullscreen();
+          } else if (state.view === 'play' && state.game.phase === 'tea') {
+            var pool = getReadyPhotos();
+            if (!pool.length) return;
+            if (e.key === 'ArrowRight') { state.game.teaIndex = (state.game.teaIndex + 1) % pool.length; renderGameStage(); }
+            if (e.key === 'ArrowLeft') { state.game.teaIndex = (state.game.teaIndex - 1 + pool.length) % pool.length; renderGameStage(); }
+          }
+        });
+
+        /* Фото и даты */
+        byId('btn-pick-folder').addEventListener('click', function () { byId('input-folder').click(); });
+        byId('btn-pick-files').addEventListener('click', function () { byId('input-files').click(); });
+        byId('btn-import-json').addEventListener('click', function () { byId('input-json').click(); });
+        byId('btn-export-json').addEventListener('click', exportDatesJson);
+        byId('btn-clear-photos').addEventListener('click', openConfirmClearModal);
+
+        byId('input-folder').addEventListener('change', function () {
+          var files = Array.prototype.slice.call(this.files || []);
+          processIncomingFiles(files.map(function (f) { return { file: f, relPath: f.webkitRelativePath || f.name }; }));
+          this.value = '';
+        });
+        byId('input-files').addEventListener('change', function () {
+          var files = Array.prototype.slice.call(this.files || []);
+          processIncomingFiles(files.map(function (f) { return { file: f, relPath: f.name }; }));
+          this.value = '';
+        });
+        byId('input-json').addEventListener('change', function () {
+          if (this.files && this.files[0]) importDatesJson(this.files[0]);
+          this.value = '';
+        });
+
+        var filterChips = document.querySelectorAll('#photo-filters .chip');
+        for (var fc = 0; fc < filterChips.length; fc++) {
+          filterChips[fc].addEventListener('click', function () {
+            state.photoFilter = this.getAttribute('data-pfilter');
+            for (var k = 0; k < filterChips.length; k++) filterChips[k].classList.remove('active');
+            this.classList.add('active');
+            renderPhotosView();
+          });
+        }
+
+        /* Drag & drop зоны фото */
+        var dz = byId('dropzone');
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('dragover'); });
+        });
+        dz.addEventListener('drop', function (e) {
+          var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+          processIncomingFiles(files.map(function (f) { return { file: f, relPath: f.name }; }));
+        });
+
+        /* QR и игроки */
+        byId('btn-apply-base-url').addEventListener('click', function () {
+          var val = (byId('qr-base-url').value || '').trim() || detectDefaultBaseUrl();
+          state.baseUrl = val;
+          safeSetLS('kp_base_url', val);
+          byId('qr-base-url').value = state.baseUrl;
+          renderQrView();
+        });
+        byId('btn-reset-base-url').addEventListener('click', function () {
+          state.baseUrl = detectDefaultBaseUrl();
+          safeSetLS('kp_base_url', state.baseUrl);
+          byId('qr-base-url').value = state.baseUrl;
+          renderQrView();
+          showToast('Восстановлен короткий адрес', 'ok');
+        });
+        byId('btn-copy-link').addEventListener('click', function () {
+          var ta = document.createElement('textarea');
+          ta.value = getJoinUrl();
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Ссылка скопирована', 'ok'); } catch (e) {}
+          document.body.removeChild(ta);
+        });
+        byId('btn-open-remote-tab').addEventListener('click', function () {
+          try { window.open(getJoinUrl(), '_blank'); } catch (e) {}
+        });
+        byId('btn-enable-webrtc').addEventListener('click', function () { loadPeerJsAndStart(false); });
+        byId('btn-regen-room').addEventListener('click', function () {
+          state.roomCode = randomRoomDigits();
+          initBroadcast();
+          renderQrView();
+          if (peer) loadPeerJsAndStart(false);
+        });
+        byId('btn-add-local').addEventListener('click', function () {
+          var n = state.players.length + 1;
+          state.players.push({ id: 'loc_' + Date.now() + '_' + n, name: 'Игрок ' + n, score: 0, streak: 0, isBot: false, isRemote: false, perfectOrders: 0, closeHits: 0 });
+          renderPlayersList();
+          updateHubStats();
+        });
+        byId('btn-add-bot').addEventListener('click', function () {
+          var n = state.players.length + 1;
+          state.players.push({ id: 'bot_' + Date.now() + '_' + n, name: 'Гость ' + n + ' (бот)', score: 0, streak: 0, isBot: true, isRemote: false, perfectOrders: 0, closeHits: 0 });
+          renderPlayersList();
+          updateHubStats();
+        });
+        byId('sim-player-select').addEventListener('change', function () {
+          state.simPlayerId = this.value;
+          renderSimPhone();
+        });
+        byId('btn-hide-sim').addEventListener('click', toggleSim);
+
+        byId('modal-backdrop').addEventListener('click', function (e) {
+          if (e.target === byId('modal-backdrop')) closeModal();
+        });
+      }
+
+      function init() {
+        loadPreferences();
+        var joinMatch = null;
+        try {
+          joinMatch = String(window.location.search || '').match(/[?&]join=([A-Za-z0-9]+)/);
+        } catch (e) {}
+
+        if (joinMatch && joinMatch[1]) {
+          state.isRemoteMode = true;
+          state.roomCode = joinMatch[1].toUpperCase();
+          byId('host-root').classList.add('hidden');
+          byId('remote-root').classList.remove('hidden');
+          initBroadcast();
+          renderRemoteView();
+          loadPeerJsAndStart(true);
+          return;
+        }
+
+        /* Режим хоста (ТВ / ПК) */
+        state.photos = createDemoPhotos();
+        var savedBase = safeGetLS('kp_base_url', '');
+        state.baseUrl = savedBase || detectDefaultBaseUrl();
+        var baseInput = byId('qr-base-url');
+        if (baseInput) baseInput.value = state.baseUrl;
+
+        restoreCustomBgm();
+        updateMusicUI();
+        if (state.settings.musicOn) pendingAutoMusic = true;
+
+        bindHostEvents();
+        initBroadcast();
+        updateHubStats();
+        renderPhotosView();
+        renderPlayersList();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
