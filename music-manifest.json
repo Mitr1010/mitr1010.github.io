@@ -1,0 +1,26 @@
+{
+  "id": "rain-mp3-player-v1",
+  "name": "Дождь & MP3",
+  "short_name": "Дождь MP3",
+  "description": "Умный офлайн MP3-плеер: плейлисты по настроению и счётчик прослушиваний",
+  "start_url": "./music.html",
+  "scope": "./music.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0a0e1a",
+  "icons": [
+    {
+      "src": "./music-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./music-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
