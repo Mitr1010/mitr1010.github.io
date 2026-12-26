@@ -1668,6 +1668,182 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
+/* Связь через публичный MQTT-брокер вместо PeerJS. Интерфейс тот же, что у window.Peer. Сообщения шифруются AES-GCM. */
+(function () {
+  var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  function rnd(n) { var a = new Uint8Array(n), s = '', abc = 'abcdefghjkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); for (var i = 0; i < n; i++) s += abc[a[i] % abc.length]; return s; }
+  var m = String(location.search).match(/[?&]k=([a-z0-9]+)/), key = m && m[1];
+  if (!key) { try { key = localStorage.getItem('kp_relay_key'); } catch (e) {} }
+  if (!key) { key = rnd(14); if (!/[?&]join=/.test(location.search)) { try { localStorage.setItem('kp_relay_key', key); } catch (e) {} } }
+  window.RELAY_KEY = key;
+
+  function field(s) { var b = enc.encode(s), o = [b.length >> 8, b.length & 255]; for (var i = 0; i < b.length; i++) o.push(b[i]); return o; }
+  function packet(type, head, body) {
+    body = body || new Uint8Array(0);
+    var len = head.length + body.length, h = [type];
+    do { var d = len % 128; len = Math.floor(len / 128); h.push(len ? d | 128 : d); } while (len);
+    var out = new Uint8Array(h.length + head.length + body.length);
+    out.set(h); out.set(head, h.length); out.set(body, h.length + head.length);
+    return out;
+  }
+  /* одно соединение с брокером, само переподключается */
+  function Link(url, topic, onReady, onMsg, onDown) {
+    var self = this, ws, buf = new Uint8Array(0), ping, retry, dead = false;
+    self.ready = false;
+    function open() {
+      buf = new Uint8Array(0);
+      ws = new WebSocket(url, 'mqtt'); ws.binaryType = 'arraybuffer';
+      var guard = setTimeout(function () { if (!self.ready) ws.close(); }, 9000);
+      ws.onopen = function () { ws.send(packet(0x10, field('MQTT').concat([4, 2, 0, 60], field('k' + rnd(16))))); };
+      ws.onmessage = function (e) {
+        var add = new Uint8Array(e.data), all = new Uint8Array(buf.length + add.length);
+        all.set(buf); all.set(add, buf.length); buf = all;
+        for (;;) {
+          var len = 0, mul = 1, i = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+          if (buf.length < i + len) return;
+          var type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len);
+          if (type === 2) ws.send(packet(0x82, [0, 1].concat(field(topic), [0])));
+          else if (type === 9) { self.ready = true; clearTimeout(guard); ping = setInterval(function () { ws.send(new Uint8Array([0xC0, 0])); }, 25000); onReady(self); }
+          else if (type === 3) onMsg(self, body.slice(2 + (body[0] << 8 | body[1])));
+        }
+      };
+      ws.onclose = function () {
+        clearTimeout(guard); clearInterval(ping);
+        var was = self.ready; self.ready = false;
+        if (dead) return;
+        if (was) onDown(self);
+        retry = setTimeout(open, 3000);
+      };
+    }
+    self.pub = function (t, bytes) { if (self.ready) ws.send(packet(0x30, field(t), bytes)); };
+    self.close = function () { dead = true; self.ready = false; clearTimeout(retry); clearInterval(ping); try { ws.close(); } catch (e) {} };
+    open();
+  }
+  function emitter(o) {
+    var h = {};
+    o.on = function (n, f) { (h[n] = h[n] || []).push(f); };
+    o.emit = function (n, a) { (h[n] || []).forEach(function (f) { f(a); }); };
+    return o;
+  }
+
+  window.Peer = function (id) {
+    var peer = emitter({ destroyed: false, disconnected: false });
+    var isHost = !!id, me = rnd(10), links = [], conns = {}, aes, base, timers = [], outQ = Promise.resolve(), inQ = Promise.resolve();
+    function derive(hostId) {
+      return crypto.subtle.digest('SHA-256', enc.encode('kmitr|' + key + '|' + hostId)).then(function (h) {
+        var b = new Uint8Array(h);
+        base = 'kmitr/' + Array.prototype.map.call(b.slice(0, 12), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        return crypto.subtle.digest('SHA-256', enc.encode('aes|' + key + '|' + hostId));
+      }).then(function (k) {
+        return crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']);
+      }).then(function (k) { aes = k; });
+    }
+    function send(link, topic, obj) {
+      var text = enc.encode(JSON.stringify(obj));
+      outQ = outQ.then(function () {
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, aes, text).then(function (c) {
+          var out = new Uint8Array(12 + c.byteLength); out.set(iv); out.set(new Uint8Array(c), 12);
+          link.pub(topic, out);
+        });
+      }).catch(function () {});
+    }
+    function makeConn(link, to, from) {
+      var c = emitter({ open: false, link: link, seen: Date.now() });
+      c.send = function (d) { if (c.open) send(c.link, to, { from: from, t: 'data', d: d }); };
+      c.drop = function () { if (!c.dead) { c.dead = true; c.open = false; c.emit('close'); } };
+      c.to = to;
+      return c;
+    }
+    function receive(link, bytes, handler) {
+      inQ = inQ.then(function () {
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, aes, bytes.slice(12)).then(function (p) {
+          if (!peer.destroyed) handler(link, JSON.parse(dec.decode(p)));
+        });
+      }).catch(function (e) { if (window.console) console.warn(e); });
+    }
+    function hostGot(link, msg) {
+      var c = conns[msg.from], to = base + '/g/' + msg.from;
+      if (msg.t === 'hello') {
+        if (c) c.drop();
+        c = conns[msg.from] = makeConn(link, to, 'host');
+        send(link, to, { t: 'welcome' });
+        peer.emit('connection', c);
+        c.open = true; c.emit('open');
+        return;
+      }
+      if (!c) { send(link, to, { t: 'bye' }); return; }
+      c.seen = Date.now();
+      if (msg.t === 'data') c.emit('data', msg.d);
+      else if (msg.t === 'ping') send(link, to, { t: 'pong' });
+    }
+    function guestGot(link, msg) {
+      var c = conns.host;
+      if (!c) return;
+      c.seen = Date.now();
+      if (msg.t === 'welcome' && !c.open) { c.link = link; c.open = true; c.emit('open'); }
+      else if (msg.t === 'data') c.emit('data', msg.d);
+      else if (msg.t === 'bye') c.drop();
+    }
+    function start(topic, handler, onFirst) {
+      var first = true;
+      BROKERS.forEach(function (url) {
+        links.push(new Link(url, topic, function (l) { if (first) { first = false; onFirst(); } },
+          function (l, bytes) { receive(l, bytes, handler); },
+          function (l) { Object.keys(conns).forEach(function (k) { if (conns[k].link === l) conns[k].drop(); }); }));
+      });
+      timers.push(setTimeout(function () { if (first) peer.emit('error', { type: 'network' }); }, 10000));
+    }
+    peer.connect = function (hostId) {
+      if (conns.host) conns.host.dead = true;
+      var c = conns.host = makeConn(null, null, me);
+      function hello() {
+        links.forEach(function (l, n) {
+          /* второй брокер пробуем, только если первый не ответил */
+          timers.push(setTimeout(function () {
+            if (conns.host !== c || c.open || c.dead || !l.ready) return;
+            c.link = l; send(l, c.to, { from: me, t: 'hello' });
+          }, n * 2000));
+        });
+      }
+      derive(hostId).then(function () {
+        c.to = base + '/h';
+        c.send = function (d) { if (c.open) send(c.link, c.to, { from: me, t: 'data', d: d }); };
+        if (!links.length) start(base + '/g/' + me, guestGot, function () { timers.push(setTimeout(hello, 1000)); });
+        else hello();
+        timers.push(setTimeout(function () {
+          if (conns.host === c && !c.open && !c.dead && !peer.destroyed) peer.emit('error', { type: 'peer-unavailable' });
+        }, 8000));
+      });
+      return c;
+    };
+    peer.reconnect = function () {};
+    peer.destroy = function () {
+      peer.destroyed = true;
+      timers.forEach(clearTimeout); clearInterval(beat);
+      links.forEach(function (l) { l.close(); });
+    };
+    var beat = setInterval(function () {
+      var now = Date.now();
+      Object.keys(conns).forEach(function (k) {
+        var c = conns[k];
+        if (!c.open) return;
+        if (now - c.seen > 45000) { c.drop(); if (isHost) delete conns[k]; }
+        else if (!isHost) send(c.link, c.to, { from: me, t: 'ping' });
+      });
+    }, 10000);
+    setTimeout(function () {
+      if (!window.crypto || !crypto.subtle) { peer.emit('error', { type: 'browser-incompatible' }); return; }
+      if (!isHost) { peer.emit('open'); return; }
+      derive(id).then(function () { start(base + '/h', hostGot, function () { peer.emit('open'); }); });
+    }, 0);
+    return peer;
+  };
+})();
+</script>
+  <script>
     (function () {
       'use strict';
 
@@ -2749,7 +2925,7 @@
       function getJoinUrl() {
         var base = state.baseUrl || detectDefaultBaseUrl();
         var sep = base.indexOf('?') === -1 ? '?join=' : '&join=';
-        return base + sep + state.roomCode;
+        return base + sep + state.roomCode + '&k=' + window.RELAY_KEY;
       }
 
       var bc = null;
@@ -3072,7 +3248,7 @@
       function loadPeerJsAndStart(isGuest) {
         if (!isGuest) {
           state.peerAutoTried = true;
-          setWebRtcStatus('Загрузка PeerJS для удалённых телефонов…');
+          setWebRtcStatus('Подключение к серверу связи…');
         } else {
           state.remote.statusText = 'Подключение к телевизору…';
           renderRemoteView();
@@ -3088,17 +3264,15 @@
             hostConn = null;
 
             if (!isGuest) {
-              peer = new window.Peer('kadry-mitr-' + state.roomCode, {
-                config: {
-                  iceServers: [
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' }
-                  ]
-                }
-              });
+              peer = new window.Peer('kadry-mitr-' + state.roomCode);
               peer.on('open', function () {
-                setWebRtcStatus('Связь: <strong style="color:var(--emerald-light);">Онлайн-пульты (WebRTC) активны</strong> • Комната <strong>' + esc(state.roomCode) + '</strong>. Сканируйте QR на телефонах!');
+                setWebRtcStatus('Связь: <strong style="color:var(--emerald-light);">Онлайн-пульты активны</strong> • Комната <strong>' + esc(state.roomCode) + '</strong>. Сканируйте QR на телефонах!');
+              });
+              var hostPeer = peer;
+              hostPeer.on('disconnected', function () {
+                setTimeout(function () {
+                  if (peer === hostPeer && !hostPeer.destroyed && hostPeer.disconnected) hostPeer.reconnect();
+                }, 3000);
               });
               peer.on('connection', function (conn) {
                 peerConns.push(conn);
@@ -3117,22 +3291,18 @@
                 if (et === 'unavailable-id') {
                   setWebRtcStatus('Код комнаты занят — нажмите «Новый код комнаты».');
                 } else {
-                  setWebRtcStatus('WebRTC недоступен (' + esc(et || 'ошибка сети') + ') — работает локальный канал и эмулятор телефона.');
+                  if (et === 'network') {
+                    setWebRtcStatus('Нет связи с брокерами EMQX и HiveMQ. Проверьте интернет через test.html.');
+                  } else {
+                    setWebRtcStatus('WebRTC недоступен (' + esc(et || 'ошибка сети') + ') — работает локальный канал и эмулятор телефона.');
+                  }
                 }
               });
             } else {
               var retryTimer = null;
               var retryCount = 0;
 
-              peer = new window.Peer({
-                config: {
-                  iceServers: [
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' }
-                  ]
-                }
-              });
+              peer = new window.Peer();
 
               function tryConnectToHost() {
                 if (!peer || peer.destroyed) return;
@@ -3174,7 +3344,7 @@
                     retryTimer = setTimeout(tryConnectToHost, 2500);
                   }
                 } else {
-                  state.remote.statusText = 'Ошибка связи (' + (et || 'нет P2P') + '). Отключите VPN на ТВ и телефоне.';
+                  state.remote.statusText = 'Ошибка связи (' + (et || 'нет P2P') + '). Проверьте интернет на ТВ и телефоне.';
                 }
                 renderRemoteView();
               });
