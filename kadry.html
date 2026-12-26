@@ -1537,6 +1537,17 @@
 
         <div id="close-pairs-box" class="panel" style="margin-top:14px;"></div>
 
+        <div class="panel" style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div id="batch-date-hint" style="font-size:13px; color:var(--text-soft);">
+            Пакетная правка: можно задать один год сразу всем карточкам в текущем фильтре (удобно, если у архива сбился 2026 год).
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <input id="batch-year-input" type="number" class="input-ctrl" min="1950" max="2035" placeholder="Год, напр. 2019" style="width:140px; padding:7px 10px;">
+            <button id="btn-batch-apply-year" type="button" class="btn btn-sm btn-amber">Применить год к фильтру</button>
+            <button id="btn-batch-clear-same" type="button" class="btn btn-sm">Сбросить одинаковые даты</button>
+          </div>
+        </div>
+
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:14px;">
           <div style="display:flex; flex-wrap:wrap; gap:6px;" id="photo-filters">
             <button type="button" class="chip active" data-pfilter="all">Все</button>
@@ -1544,6 +1555,7 @@
             <button type="button" class="chip" data-pfilter="missing">Нужна дата</button>
             <button type="button" class="chip" data-pfilter="whatsapp">WhatsApp</button>
             <button type="button" class="chip" data-pfilter="gps">С GPS-тегом</button>
+            <button type="button" class="chip" data-pfilter="dupdate">Дубли дат</button>
           </div>
           <div id="photo-count-label" style="font-size:13px; color:var(--muted); font-weight:700;"></div>
         </div>
@@ -3076,7 +3088,15 @@
             hostConn = null;
 
             if (!isGuest) {
-              peer = new window.Peer('kadry-mitr-' + state.roomCode);
+              peer = new window.Peer('kadry-mitr-' + state.roomCode, {
+                config: {
+                  iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
+                  ]
+                }
+              });
               peer.on('open', function () {
                 setWebRtcStatus('Связь: <strong style="color:var(--emerald-light);">Онлайн-пульты (WebRTC) активны</strong> • Комната <strong>' + esc(state.roomCode) + '</strong>. Сканируйте QR на телефонах!');
               });
@@ -3097,14 +3117,29 @@
                 if (et === 'unavailable-id') {
                   setWebRtcStatus('Код комнаты занят — нажмите «Новый код комнаты».');
                 } else {
-                  setWebRtcStatus('WebRTC недоступен — работает локальный канал и эмулятор телефона.');
+                  setWebRtcStatus('WebRTC недоступен (' + esc(et || 'ошибка сети') + ') — работает локальный канал и эмулятор телефона.');
                 }
               });
             } else {
-              peer = new window.Peer();
-              peer.on('open', function () {
+              var retryTimer = null;
+              var retryCount = 0;
+
+              peer = new window.Peer({
+                config: {
+                  iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
+                  ]
+                }
+              });
+
+              function tryConnectToHost() {
+                if (!peer || peer.destroyed) return;
+                if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
                 hostConn = peer.connect('kadry-mitr-' + state.roomCode, { reliable: true });
                 hostConn.on('open', function () {
+                  retryCount = 0;
                   state.remote.connected = true;
                   state.remote.statusText = 'В сети • Комната ' + state.roomCode;
                   if (state.remote.name && state.remote.playerId) {
@@ -3117,12 +3152,30 @@
                 hostConn.on('data', function (data) { handleHostMessage(data); });
                 hostConn.on('close', function () {
                   state.remote.connected = false;
-                  state.remote.statusText = 'Связь с ТВ прервалась';
+                  state.remote.statusText = 'Связь с ТВ прервалась — переподключение…';
                   renderRemoteView();
+                  if (retryCount < 6) {
+                    retryCount++;
+                    retryTimer = setTimeout(tryConnectToHost, 2500);
+                  }
                 });
+              }
+
+              peer.on('open', function () {
+                tryConnectToHost();
               });
-              peer.on('error', function () {
-                state.remote.statusText = 'Нет прямой связи с ТВ (проверьте код или откройте в одной сети).';
+
+              peer.on('error', function (err) {
+                var et = err && err.type ? String(err.type) : '';
+                if (et === 'peer-unavailable') {
+                  state.remote.statusText = 'ТВ с кодом ' + state.roomCode + ' не найден. Проверьте, открыта ли вкладка «Телефоны и QR» на ТВ.';
+                  if (retryCount < 8) {
+                    retryCount++;
+                    retryTimer = setTimeout(tryConnectToHost, 2500);
+                  }
+                } else {
+                  state.remote.statusText = 'Ошибка связи (' + (et || 'нет P2P') + '). Отключите VPN на ТВ и телефоне.';
+                }
                 renderRemoteView();
               });
             }
@@ -4971,43 +5024,64 @@
           var pool1 = getReadyPhotos();
           if (pool1.length) { state.game.teaIndex = (state.game.teaIndex - 1 + pool1.length) % pool1.length; renderGameStage(); }
         });
-        var bTNext = byId('btn-tea-next');
-        if (bTNext) bTNext.addEventListener('click', function () {
-          var pool2 = getReadyPhotos();
-          if (pool2.length) { state.game.teaIndex = (state.game.teaIndex + 1) % pool2.length; renderGameStage(); }
-        });
-        var bTTog = byId('btn-tea-toggle');
-        if (bTTog) bTTog.addEventListener('click', function () {
+        var bTeaTog = byId('btn-tea-toggle');
+        if (bTeaTog) bTeaTog.addEventListener('click', function () {
           state.game.teaPlaying = !state.game.teaPlaying;
           renderGameStage();
         });
-        var bRep = byId('btn-pod-replay');
-        if (bRep) bRep.addEventListener('click', startGame);
-        var bPTea = byId('btn-pod-tea');
-        if (bPTea) bPTea.addEventListener('click', function () {
-          state.settings.mode = 'tea';
+        var bTeaNext = byId('btn-tea-next');
+        if (bTeaNext) bTeaNext.addEventListener('click', function () {
+          var pool2 = getReadyPhotos();
+          if (pool2.length) { state.game.teaIndex = (state.game.teaIndex + 1) % pool2.length; renderGameStage(); }
+        });
+        var bPodRep = byId('btn-pod-replay');
+        if (bPodRep) bPodRep.addEventListener('click', startGame);
+        var bPodTea = byId('btn-pod-tea');
+        if (bPodTea) bPodTea.addEventListener('click', function () {
+          clearGameTimers();
           state.game.phase = 'tea';
           state.game.teaIndex = 0;
           state.game.teaPlaying = true;
           startTeaLoop();
-          renderGameStage();
           broadcastHostState();
+          renderGameStage();
+          renderSimPhone();
         });
-        var bPHub = byId('btn-pod-hub');
-        if (bPHub) bPHub.addEventListener('click', function () {
+        var bPodHub = byId('btn-pod-hub');
+        if (bPodHub) bPodHub.addEventListener('click', function () {
+          clearGameTimers();
           state.game.phase = 'idle';
           switchView('hub');
           broadcastHostState();
         });
       }
 
-      /* =====================================================================
-       * ВКЛАДКА «МОИ ФОТО И ДАТЫ» + ОБРАБОТКА ЗАГРУЗКИ ФАЙЛОВ
-       * ===================================================================== */
+      function getDuplicateIsoMap() {
+        var freq = {};
+        for (var i = 0; i < state.photos.length; i++) {
+          var iso = state.photos[i].dateObj && state.photos[i].dateObj.iso;
+          if (iso) freq[iso] = (freq[iso] || 0) + 1;
+        }
+        return freq;
+      }
+
+      function getFilteredPhotos() {
+        var dupMap = getDuplicateIsoMap();
+        return state.photos.filter(function (p) {
+          if (state.photoFilter === 'ready') return !p.excluded && p.dateObj && p.dateObj.precision !== 'none';
+          if (state.photoFilter === 'missing') return !p.dateObj || p.dateObj.precision === 'none';
+          if (state.photoFilter === 'whatsapp') return p.isWhatsApp;
+          if (state.photoFilter === 'gps') return p.hasGps;
+          if (state.photoFilter === 'dupdate') return !!(p.dateObj && p.dateObj.iso && dupMap[p.dateObj.iso] >= 3);
+          return true;
+        });
+      }
+
       function renderPhotosView() {
         var grid = byId('photo-grid');
         var box = byId('close-pairs-box');
         var cntLbl = byId('photo-count-label');
+        var batchHint = byId('batch-date-hint');
         if (!grid) return;
 
         var d1 = countClosePairs(1), d30 = countClosePairs(30), d90 = countClosePairs(90), d365 = countClosePairs(365);
@@ -5019,13 +5093,24 @@
             '<span class="stat-pill">≤1 года: <strong>' + d365 + '</strong></span>';
         }
 
-        var list = state.photos.filter(function (p) {
-          if (state.photoFilter === 'ready') return !p.excluded && p.dateObj && p.dateObj.precision !== 'none';
-          if (state.photoFilter === 'missing') return !p.dateObj || p.dateObj.precision === 'none';
-          if (state.photoFilter === 'whatsapp') return p.isWhatsApp;
-          if (state.photoFilter === 'gps') return p.hasGps;
-          return true;
-        });
+        var list = getFilteredPhotos();
+
+        if (batchHint) {
+          var counts = {};
+          var topIso = '';
+          var topCnt = 0;
+          for (var c = 0; c < state.photos.length; c++) {
+            var iso = state.photos[c].dateObj && state.photos[c].dateObj.iso;
+            if (!iso) continue;
+            counts[iso] = (counts[iso] || 0) + 1;
+            if (counts[iso] > topCnt) { topCnt = counts[iso]; topIso = iso; }
+          }
+          if (topCnt >= 4 && state.photos.length >= 6) {
+            batchHint.innerHTML = 'Найдено <strong>' + topCnt + '</strong> фото с одинаковой датой <strong>' + esc(topIso) + '</strong> — похоже на сбой при переносе. Задайте год вручную или сбросьте дубли.';
+          } else {
+            batchHint.textContent = 'Пакетная правка: задайте год сразу всем карточкам в текущем фильтре (' + list.length + ' шт.).';
+          }
+        }
 
         if (cntLbl) cntLbl.textContent = 'Показано: ' + list.length + ' из ' + state.photos.length;
 
@@ -5160,6 +5245,7 @@
             '<div style="display:flex; flex-direction:column; gap:10px;">' +
               '<div style="font-size:12px; color:var(--muted); word-break:break-all;">' + esc(ph.relPath || ph.name) + '</div>' +
               (ph.hasGps ? '<div style="font-size:12px; color:#fef08a;">GPS-тег обнаружен в файле, но НЕ читается и не сохраняется.</div>' : '') +
+              (ph.sources.length === 0 ? '<div style="font-size:12px; color:#fecdd3;">В файле нет ни EXIF DateTimeOriginal, ни даты в имени — для викторины лучше задать ориентир вручную или скрыть.</div>' : '') +
               (ph.isWhatsApp && ph.chosenSource !== 'exif' ? '<div style="font-size:12px; color:#fde68a;">WhatsApp часто стирает EXIF — дата взята из имени файла, проверьте при необходимости.</div>' : '') +
               (srcBtns ? '<div><div style="font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px;">НАЙДЕННЫЕ ИСТОЧНИКИ</div>' + srcBtns + '</div>' : '') +
               '<label style="font-size:12px; color:var(--muted); font-weight:700;">Подпись (показывается после ответа)</label>' +
@@ -5512,10 +5598,41 @@
         byId('btn-export-json').addEventListener('click', exportDatesJson);
         byId('btn-clear-photos').addEventListener('click', openConfirmClearModal);
 
-        byId('input-folder').addEventListener('change', function () {
-          var files = Array.prototype.slice.call(this.files || []);
-          processIncomingFiles(files.map(function (f) { return { file: f, relPath: f.webkitRelativePath || f.name }; }));
-          this.value = '';
+        byId('btn-batch-apply-year').addEventListener('click', function () {
+          var y = parseInt(byId('batch-year-input').value, 10);
+          if (isNaN(y) || y < 1950 || y > 2035) {
+            showToast('Введите корректный год (1950–2035)', 'err');
+            return;
+          }
+          var targets = getFilteredPhotos();
+          if (!targets.length) { showToast('Нет карточек в текущем фильтре', 'err'); return; }
+          for (var i = 0; i < targets.length; i++) {
+            targets[i].dateObj = makeDateObj(y, null, null, 0, 0, 'year');
+            targets[i].chosenSource = 'manual';
+          }
+          renderPhotosView();
+          updateHubStats();
+          showToast('Проставлен ' + y + ' год для ' + targets.length + ' фото', 'ok');
+        });
+
+        byId('btn-batch-clear-same').addEventListener('click', function () {
+          var freq = {};
+          for (var i = 0; i < state.photos.length; i++) {
+            var iso = state.photos[i].dateObj && state.photos[i].dateObj.iso;
+            if (iso) freq[iso] = (freq[iso] || 0) + 1;
+          }
+          var cleared = 0;
+          for (var j = 0; j < state.photos.length; j++) {
+            var p = state.photos[j];
+            if (!p.isDemo && p.dateObj && p.dateObj.iso && freq[p.dateObj.iso] >= 4) {
+              p.dateObj = makeDateObj(null);
+              p.chosenSource = 'none';
+              cleared++;
+            }
+          }
+          renderPhotosView();
+          updateHubStats();
+          showToast(cleared ? ('Сброшено дублей дат: ' + cleared) : 'Одинаковых пачек дат не найдено', cleared ? 'ok' : 'err');
         });
         byId('input-files').addEventListener('change', function () {
           var files = Array.prototype.slice.call(this.files || []);
