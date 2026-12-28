@@ -1331,6 +1331,13 @@
       border: none;
     }
   </style>
+<style>
+:root{--bg-a:#061a14;--bg-b:#0c2b20;--surface:#12352a;--surface-2:#184436;--surface-hover:#1f5443;--border-strong:rgba(255,205,90,.55);--amber:#e8b13a;--amber-light:#ffd66b;--coral:#e11d48}
+.ny-garland{position:fixed;top:0;left:0;right:0;height:10px;pointer-events:none;z-index:9998;background:radial-gradient(circle,#ff4d4d 4px,transparent 5px) 0 0/80px 10px,radial-gradient(circle,#ffd23f 4px,transparent 5px) 20px 0/80px 10px,radial-gradient(circle,#4dff88 4px,transparent 5px) 40px 0/80px 10px,radial-gradient(circle,#4db8ff 4px,transparent 5px) 60px 0/80px 10px;animation:nyb 1.2s steps(2) infinite}
+@keyframes nyb{50%{filter:brightness(.45)}}
+.ny-snow{position:fixed;top:-20px;pointer-events:none;z-index:9997;color:#fff;opacity:.6;animation:nyf linear infinite}
+@keyframes nyf{to{transform:translate(30px,105vh) rotate(360deg)}}
+</style>
 </head>
 <body>
   <canvas id="confetti-canvas" class="hidden"></canvas>
@@ -1383,7 +1390,8 @@
               </div>
               <label for="music-track-select" style="display:block; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px;">МЕЛОДИЯ</label>
               <select id="music-track-select" class="select-ctrl" style="margin-bottom:10px;">
-                <option value="evening">Зимний вечер (электропиано)</option>
+                <option value="jingle">Бубенцы (новогодняя)</option>
+<option value="evening">Зимний вечер (электропиано)</option>
                 <option value="box">Шкатулка (уютное арпеджио)</option>
                 <option value="lounge">Тёплый лаунж (спокойный джаз)</option>
                 <option value="custom">Свой MP3 (из браузера)</option>
@@ -1752,7 +1760,26 @@
     }
     function makeConn(link, to, from) {
       var c = emitter({ open: false, link: link, seen: Date.now() });
-      c.send = function (d) { if (c.open) send(c.link, to, { from: from, t: 'data', d: d }); };
+      var queue = [], seq = 0, flight = null, tries = 0, again;
+      c.last = 0;
+      function transmit() {
+        clearTimeout(again);
+        if (!flight || c.dead) return;
+        if (++tries > 10) { c.drop(); return; }
+        send(c.link, c.to, { from: from, t: 'data', s: flight.s, d: flight.d });
+        again = setTimeout(transmit, 2000);
+      }
+      function pump() { if (!flight && queue.length) { flight = { s: ++seq, d: queue.shift() }; tries = 0; transmit(); } }
+      c.send = function (d) {
+        if (!c.open) return;
+        if (d && d.type === 'state') queue = queue.filter(function (q) { return q.type !== 'state'; });
+        queue.push(d); pump();
+      };
+      c.ack = function (n) { if (flight && flight.s === n) { flight = null; clearTimeout(again); pump(); } };
+      c.take = function (msg) {
+        send(c.link, c.to, { from: from, t: 'ack', s: msg.s });
+        if (msg.s > c.last) { c.last = msg.s; c.emit('data', msg.d); }
+      };
       c.drop = function () { if (!c.dead) { c.dead = true; c.open = false; c.emit('close'); } };
       c.to = to;
       return c;
@@ -1776,7 +1803,8 @@
       }
       if (!c) { send(link, to, { t: 'bye' }); return; }
       c.seen = Date.now();
-      if (msg.t === 'data') c.emit('data', msg.d);
+      if (msg.t === 'data') c.take(msg);
+      else if (msg.t === 'ack') c.ack(msg.s);
       else if (msg.t === 'ping') send(link, to, { t: 'pong' });
     }
     function guestGot(link, msg) {
@@ -1784,7 +1812,8 @@
       if (!c) return;
       c.seen = Date.now();
       if (msg.t === 'welcome' && !c.open) { c.link = link; c.open = true; c.emit('open'); }
-      else if (msg.t === 'data') c.emit('data', msg.d);
+      else if (msg.t === 'data') c.take(msg);
+      else if (msg.t === 'ack') c.ack(msg.s);
       else if (msg.t === 'bye') c.drop();
     }
     function start(topic, handler, onFirst) {
@@ -1810,7 +1839,6 @@
       }
       derive(hostId).then(function () {
         c.to = base + '/h';
-        c.send = function (d) { if (c.open) send(c.link, c.to, { from: me, t: 'data', d: d }); };
         if (!links.length) start(base + '/g/' + me, guestGot, function () { timers.push(setTimeout(hello, 1000)); });
         else hello();
         timers.push(setTimeout(function () {
@@ -1834,6 +1862,13 @@
         else if (!isHost) send(c.link, c.to, { from: me, t: 'ping' });
       });
     }, 10000);
+    if (!isHost && window.document) document.addEventListener('visibilitychange', function () {
+      var c = conns.host;
+      if (document.hidden || !c || !c.open || peer.destroyed) return;
+      var at = Date.now();
+      send(c.link, c.to, { from: me, t: 'ping' });
+      timers.push(setTimeout(function () { if (c.seen < at) c.drop(); }, 5000));
+    });
     setTimeout(function () {
       if (!window.crypto || !crypto.subtle) { peer.emit('error', { type: 'browser-incompatible' }); return; }
       if (!isHost) { peer.emit('open'); return; }
@@ -2012,7 +2047,8 @@
       function loadPreferences() {
         var savedSound = safeGetLS('kp_sound', '1');
         state.settings.sound = (savedSound !== '0');
-        state.settings.musicTrack = safeGetLS('kp_music_track', 'evening');
+        if (!safeGetLS('kp_ny', '')) { safeSetLS('kp_ny', '1'); safeSetLS('kp_music_track', 'jingle'); }
+      state.settings.musicTrack = safeGetLS('kp_music_track', 'jingle');
         state.settings.musicOn = (safeGetLS('kp_music_on', '0') === '1');
         var vol = parseFloat(safeGetLS('kp_music_vol', '0.35'));
         if (!isNaN(vol) && vol >= 0 && vol <= 1) state.settings.musicVol = vol;
@@ -2109,6 +2145,7 @@
       }
 
       var TRACK_DATA = {
+      jingle: { stepMs: 300, chords: [[130.81, 261.63, 329.63], [130.81, 261.63, 329.63], [130.81, 261.63, 329.63], [130.81, 261.63, 329.63], [174.61, 261.63, 349.23], [130.81, 261.63, 329.63], [146.83, 277.18, 293.66], [196.0, 246.94, 293.66], [130.81, 261.63, 329.63], [130.81, 261.63, 329.63], [130.81, 261.63, 329.63], [130.81, 261.63, 329.63], [174.61, 261.63, 349.23], [130.81, 261.63, 329.63], [196.0, 246.94, 293.66], [130.81, 261.63, 329.63]], melody: [659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0, 698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25, 659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0, 659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0, 698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25, 783.99, 783.99, 698.46, 587.33, 523.25, 0, 0, 0] },
         evening: {
           stepMs: 900,
           chords: [
@@ -2150,7 +2187,8 @@
       function tickSynthMusic() {
         if (!musicActive || !state.settings.musicOn) return;
         var track = TRACK_DATA[state.settings.musicTrack] || TRACK_DATA.evening;
-        var beat = musicStep % 16;
+        var beat = musicStep % track.melody.length;
+      if (state.settings.musicTrack === 'jingle' && beat % 2 === 0) playSoftNote(3135.96, 0.12, 'triangle', 0.012, 6000);
         var chordIdx = Math.floor(beat / 4) % track.chords.length;
         if (beat % 4 === 0) {
           var ch = track.chords[chordIdx];
@@ -2219,7 +2257,8 @@
         if (pill) pill.classList.toggle('playing', state.settings.musicOn);
         if (lbl) {
           if (!state.settings.musicOn) lbl.textContent = 'Музыка: Выкл';
-          else if (state.settings.musicTrack === 'box') lbl.textContent = 'Шкатулка';
+          else if (state.settings.musicTrack === 'jingle') lbl.textContent = 'Бубенцы';
+        else if (state.settings.musicTrack === 'box') lbl.textContent = 'Шкатулка';
           else if (state.settings.musicTrack === 'lounge') lbl.textContent = 'Лаунж';
           else if (state.settings.musicTrack === 'custom') lbl.textContent = 'Свой MP3';
           else lbl.textContent = 'Зимний вечер';
@@ -3081,7 +3120,7 @@
           var fbuf = state.uploadBuffers[msg.uploadId];
           if (!fbuf) return;
           delete state.uploadBuffers[msg.uploadId];
-          var dataUrl = fbuf.chunks.join('');
+          var dataUrl = fbuf.chunks.filter(Boolean).length === fbuf.total ? fbuf.chunks.join('') : '';
           /* Базовая защита: принимаем только сжатый JPEG data-URI */
           if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) {
             sendToConn(conn, { type: 'upload_notice', playerId: fbuf.playerId, text: 'Повреждённый кадр — пропущен.' });
@@ -3117,6 +3156,7 @@
             hasGps: false
           });
           state.receivedUploads += 1;
+          sendToConn(conn, { type: 'upload_notice', playerId: fbuf.playerId, text: (fbuf.dateObj && fbuf.dateObj.year) ? 'Фото получено ТВ ✓' : 'Фото получено, но без даты: в игру не попадёт. Впишите год и отправьте снова.' });
           updateHubStats();
           updateUploadStatusLine();
           if (state.view === 'photos') renderPhotosView();
@@ -3135,6 +3175,7 @@
             if (byId('cfg-control')) byId('cfg-control').value = 'qr';
             /* Убираем локальных дефолтных игроков, если пришли реальные телефоны? Оставляем — ведущий сам решает в списке! */
             startGame();
+            if (!getReadyPhotos().length) sendToConn(conn, { type: 'upload_notice', playerId: msg.playerId, text: 'Игра не запустилась: на ТВ нет фото с датами.' });
             state.showSim = false;
             byId('sim-panel').classList.add('hidden');
             byId('game-layout').classList.remove('with-sim');
@@ -3324,7 +3365,7 @@
                   state.remote.connected = false;
                   state.remote.statusText = 'Связь с ТВ прервалась — переподключение…';
                   renderRemoteView();
-                  if (retryCount < 6) {
+                  if (true) {
                     retryCount++;
                     retryTimer = setTimeout(tryConnectToHost, 2500);
                   }
@@ -3339,7 +3380,7 @@
                 var et = err && err.type ? String(err.type) : '';
                 if (et === 'peer-unavailable') {
                   state.remote.statusText = 'ТВ с кодом ' + state.roomCode + ' не найден. Проверьте, открыта ли вкладка «Телефоны и QR» на ТВ.';
-                  if (retryCount < 8) {
+                  if (true) {
                     retryCount++;
                     retryTimer = setTimeout(tryConnectToHost, 2500);
                   }
@@ -4067,7 +4108,9 @@
               setTimeout(nextFile, 15);
               return;
             }
-            var chunkSize = 16000;
+            var fy = parseInt(state.remote.fallbackYear, 10);
+        if (!(res.dateObj && res.dateObj.year) && fy >= 1900 && fy <= 2030) { res.dateObj = makeDateObj(fy); res.source = 'filename'; }
+        var chunkSize = 16000;
             var totalChunks = Math.ceil(res.dataUrl.length / chunkSize);
             var uid = 'up_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 9999);
 
@@ -4202,7 +4245,8 @@
             }
             if (state.remote.hostDrawerOpen || !snap || snap.phase === 'idle' || snap.phase === 'podium') {
               html +=
-                '<button type="button" class="btn btn-emerald" id="rem-upload-btn" style="width:100%;">+ Выбрать фото из галереи</button>' +
+                '<input id="rem-year" type="number" class="input-ctrl" placeholder="Год, если в фото нет даты" value="' + esc(state.remote.fallbackYear || '') + '">' +
+          '<button type="button" class="btn btn-emerald" id="rem-upload-btn" style="width:100%;">+ Выбрать фото из галереи</button>' +
                 '<label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-soft);">' +
                   '<input id="rem-chk-replace-demo" type="checkbox"' + (state.remote.replaceDemoOnUpload ? ' checked' : '') + ' style="accent-color:var(--amber);">' +
                   'Заменить демо-набор моими фото' +
@@ -4330,7 +4374,9 @@
           state.remote.hostDrawerOpen = !state.remote.hostDrawerOpen;
           renderRemoteView();
         });
-        var bUp = byId('rem-upload-btn');
+        var yr = byId('rem-year');
+      if (yr) yr.addEventListener('input', function () { state.remote.fallbackYear = this.value; });
+      var bUp = byId('rem-upload-btn');
         if (bUp) bUp.addEventListener('click', function () {
           var fi = byId('remote-photo-input');
           if (fi) fi.click();
@@ -5960,5 +6006,7 @@
       }
     })();
   </script>
+<div class="ny-garland"></div>
+<script>(function(){for(var i=0;i<28;i++){var f=document.createElement('div');f.className='ny-snow';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=10+Math.random()*16+'px';f.style.animationDuration=8+Math.random()*10+'s';f.style.animationDelay=-Math.random()*18+'s';document.body.appendChild(f)}})();</script>
 </body>
 </html>
